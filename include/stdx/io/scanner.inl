@@ -55,7 +55,7 @@ export namespace stdx::io {
      *     // Read from a file, distinguishing why a read stopped
      *     Scanner file_sc("input.txt"_path);
      *     Expected<String, Scanner::Error> line = file_sc.next_line();
-     *     if (!line && line.error() == Scanner::Error::IO_ERROR) {
+     *     if (!line.has_value() && line.error() == Scanner::Error::IO_ERROR) {
      *         // the source failed, rather than simply running out
      *     }
      *
@@ -71,7 +71,7 @@ export namespace stdx::io {
          * @enum Error
          * @brief Why a scan did not produce a value.
          */
-        enum class Error: u8 {
+        enum class Error : u8 {
             END_OF_INPUT, ///< The input holds no further token or line.
             MISMATCH, ///< A token was available but did not parse as the requested type.
             IO_ERROR, ///< The underlying stream failed while being read.
@@ -255,7 +255,7 @@ export namespace stdx::io {
             } else {
                 static_assert(false, "Type not supported for parsing");
             }
-            Ops::unreachable();
+            System::unreachable();
         }
     public:
         /**
@@ -378,7 +378,7 @@ export namespace stdx::io {
                 String token;
                 return peek_next(token) && parse<T>(token).has_value();
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -417,7 +417,7 @@ export namespace stdx::io {
                 consume_token();
                 return *value;
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -556,5 +556,5 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<Scanner::Error>: public Formatter<Scanner::Error> {};
+struct stdx::fmt::formatter<Scanner::Error> : public Formatter<Scanner::Error> {};
 

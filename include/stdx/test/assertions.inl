@@ -284,7 +284,7 @@ namespace stdx::test {
             case AssertionKind::ASSERT:
                 return "contract_assert";
         }
-        Ops::unreachable();
+        System::unreachable();
     }
     #endif
 }
@@ -299,7 +299,7 @@ export namespace stdx::test {
      * @brief Thrown by a failed require_* assertion to abort the current test.
      * @extends Exception
      */
-    class TestAbort: public Exception {
+    class TestAbort : public Exception {
     public:
         using Exception::Exception;
     };
@@ -309,7 +309,7 @@ export namespace stdx::test {
      * @brief Thrown by skip() to mark the current test as skipped.
      * @extends Exception
      */
-    class TestSkipped: public Exception {
+    class TestSkipped : public Exception {
     private:
         String why; ///< The human-readable reason for skipping.
     public:
@@ -340,7 +340,7 @@ export namespace stdx::test {
      * thrown and caught only inside the module, so its RTTI never crosses the
      * module boundary.
      */
-    class ContractViolationAbort: public TestAbort {
+    class ContractViolationAbort : public TestAbort {
     public:
         using TestAbort::TestAbort;
     };

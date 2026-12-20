@@ -16,7 +16,7 @@ export namespace stdx::net {
      *
      * The SocketException class is used to represent an exception that occurs when a socket operation fails.
      */
-    class SocketException: public IOException {
+    class SocketException : public IOException {
     public:
         using IOException::IOException;
     };
@@ -28,7 +28,7 @@ export namespace stdx::net {
      *
      * The SocketTimeoutException class is used to represent an exception that occurs when a socket operation times out.
      */
-    class SocketTimeoutException: public InterruptedIOException {
+    class SocketTimeoutException : public InterruptedIOException {
     public:
         using InterruptedIOException::InterruptedIOException;
     };
@@ -40,7 +40,7 @@ export namespace stdx::net {
      *
      * The PortUnreachableException class is used to represent an exception that occurs when a port is unreachable.
      */
-    class PortUnreachableException: public SocketException {
+    class PortUnreachableException : public SocketException {
     public:
         using SocketException::SocketException;
     };
@@ -52,7 +52,7 @@ export namespace stdx::net {
      *
      * The BindException class is used to represent an exception that occurs when a socket cannot be bound to a local address and port.
      */
-    class BindException: public SocketException {
+    class BindException : public SocketException {
     public:
         using SocketException::SocketException;
     };
@@ -65,7 +65,7 @@ export namespace stdx::net {
      * The ConnectException class is used to represent an exception that occurs when a connection is refused or times out
      * while being established. It is distinct from NoRouteToHostException, which means the peer was never reached at all.
      */
-    class ConnectException: public SocketException {
+    class ConnectException : public SocketException {
     public:
         using SocketException::SocketException;
     };
@@ -77,7 +77,7 @@ export namespace stdx::net {
      *
      * The NoRouteToHostException class is used to represent an exception that occurs when there is no route to a host.
      */
-    class NoRouteToHostException: public SocketException {
+    class NoRouteToHostException : public SocketException {
     public:
         using SocketException::SocketException;
     };
@@ -430,7 +430,7 @@ export namespace stdx::net {
          * @enum Type
          * @brief The transport a socket speaks.
          */
-        enum class Type: u8 {
+        enum class Type : u8 {
             STREAM, ///< TCP
             DATAGRAM, ///< UDP
         };
@@ -439,7 +439,7 @@ export namespace stdx::net {
          * @enum ShutdownMode
          * @brief Which half of a connection to shut down.
          */
-        enum class ShutdownMode: u8 {
+        enum class ShutdownMode : u8 {
             READ, ///< Refuse further reads; the peer may still receive.
             WRITE, ///< Send a FIN; the peer sees end-of-stream but may still send.
             BOTH, ///< Shut both halves down.

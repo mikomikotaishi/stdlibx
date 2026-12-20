@@ -3,8 +3,8 @@
 using stdx::collections::Deque;
 using stdx::collections::HashMap;
 using stdx::collections::Vector;
+using stdx::process::Process;
 using stdx::sync::Atomic;
-using stdx::sys::Process;
 using stdx::time::Instant;
 using stdx::time::Milliseconds;
 using stdx::time::SteadyClock;
@@ -59,7 +59,7 @@ export namespace stdx::net {
      * running a loop that is already running - and so names a caller mistake
      * rather than an environmental failure.
      */
-    class ReactorException: public IOException {
+    class ReactorException : public IOException {
     public:
         using IOException::IOException;
     };
@@ -309,7 +309,7 @@ export namespace stdx::net {
          * @brief Frees the slots whose removal was deferred past the dispatch turn.
          */
         void drain_pending_release() noexcept {
-            for (const u32 index: _pending_release) {
+            for (const u32 index : _pending_release) {
                 release_slot(index);
             }
             _pending_release.clear();
@@ -454,7 +454,7 @@ export namespace stdx::net {
                 heap_pop();
             }
 
-            for (const TimerNode& node: _expired) {
+            for (const TimerNode& node : _expired) {
                 Timer& timer = _timers[node.index];
                 timer.alive = false;
                 ++timer.generation;
@@ -468,7 +468,7 @@ export namespace stdx::net {
          * @brief Runs the callbacks collected by @ref collect_expired.
          */
         void fire_expired() {
-            for (const TimerNode& node: _expired) {
+            for (const TimerNode& node : _expired) {
                 Timer& timer = _timers[node.index];
                 Callback callback = Ops::move(timer.callback);
                 timer.callback = nullptr;
@@ -484,7 +484,7 @@ export namespace stdx::net {
          * @param events The events the Poller collected.
          */
         void dispatch(Span<const Event> events) {
-            for (const Event& event: events) {
+            for (const Event& event : events) {
                 const u32 index = token_index(event.token);
                 if (index >= _slots.size()) {
                     continue;
@@ -803,7 +803,7 @@ export namespace stdx::net {
          *
          * Spawns through the ordinary Process::Builder, then opens a pidfd for
          * the child and hands it to the Process. The returned Process can be
-         * passed to @ref stdx::sys::Process::wait_async on this Reactor. Apart
+         * passed to @ref Process::wait_async on this Reactor. Apart
          * from the pidfd it is an ordinary Process: wait(), kill() and the pipes
          * all work as usual, and the synchronous Builder::spawn path is
          * untouched and reactor-free.
@@ -811,7 +811,7 @@ export namespace stdx::net {
          * Defined out of line in net/async.inl.
          */
         [[nodiscard]]
-        Expected<stdx::sys::Process, ErrorCode> spawn(Process::Builder builder);
+        Expected<Process, ErrorCode> spawn(Process::Builder builder);
         #endif
 
         #ifdef STDLIBX_NET_ASYNC_TASKS

@@ -2,7 +2,7 @@
 
 using stdx::io::ByteBuffer;
 
-#ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY
+#ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY
 /**
  * @namespace stdx::crypto
  * @brief Cryptography operations: hashing, signing, and symmetric encryption.
@@ -28,7 +28,7 @@ export namespace stdx::crypto {
          * @enum Algorithm
          * @brief Compile-time-safe selector for {@code KeyPairGenerator} algorithms.
          */
-        enum class Algorithm: u8 {
+        enum class Algorithm : u8 {
             ED25519, ///< Edwards-curve Digital Signature Algorithm on Curve25519.
         };
     private:
@@ -68,27 +68,48 @@ export namespace stdx::crypto {
          * @brief Generates a new key pair.
          * @return A {@code KeyPair} containing a fresh {@code PublicKey} and {@code PrivateKey}.
          * @throws KeyGenerationException if the underlying key generation fails.
+         *
+         * The private key is OpenSSL's raw 32-byte Ed25519 seed and the public
+         * key its raw 32-byte point encoding, both extracted via the
+         * {@code EVP_PKEY_get_raw_*} accessors so the stored bytes carry no
+         * ASN.1/DER wrapping.
          */
         [[nodiscard]]
         THROWS(KeyGenerationException)
         KeyPair generate_key_pair() const {
-            ensure_sodium_initialized();
-
             if (_algorithm != Algorithm::ED25519) {
                 throw NoSuchAlgorithmException("Unsupported key pair algorithm");
             }
 
-            ByteBuffer pub_bytes(crypto_sign_PUBLICKEYBYTES, 0);
-            ByteBuffer priv_bytes(crypto_sign_SECRETKEYBYTES, 0);
-
-            const i32 rc = crypto_sign_keypair(pub_bytes.data(), priv_bytes.data());
-            if (rc != 0) {
-                throw KeyGenerationException("Failed to generate Ed25519 key pair");
+            EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_ED25519, nullptr);
+            if (ctx == nullptr) {
+                throw KeyGenerationException(openssl_error("EVP_PKEY_CTX_new_id failed"));
             }
 
+            EVP_PKEY* pkey = nullptr;
+            if (EVP_PKEY_keygen_init(ctx) != 1 || EVP_PKEY_keygen(ctx, &pkey) != 1) {
+                const String message = openssl_error("Ed25519 key generation failed");
+                EVP_PKEY_CTX_free(ctx);
+                throw KeyGenerationException(message);
+            }
+            EVP_PKEY_CTX_free(ctx);
+
+            ByteBuffer pub_bytes(ED25519_PUBLIC_KEY_BYTES, 0);
+            ByteBuffer priv_bytes(ED25519_PRIVATE_KEY_BYTES, 0);
+            usize pub_len = pub_bytes.size();
+            usize priv_len = priv_bytes.size();
+
+            if (EVP_PKEY_get_raw_public_key(pkey, pub_bytes.data(), &pub_len) != 1 ||
+                EVP_PKEY_get_raw_private_key(pkey, priv_bytes.data(), &priv_len) != 1) {
+                const String message = openssl_error("Failed to extract Ed25519 key material");
+                EVP_PKEY_free(pkey);
+                throw KeyGenerationException(message);
+            }
+            EVP_PKEY_free(pkey);
+
             return KeyPair {
-                .public_key  = PublicKey("Ed25519",  Span<const u8>(pub_bytes.data(),  pub_bytes.size())),
-                .private_key = PrivateKey("Ed25519", Span<const u8>(priv_bytes.data(), priv_bytes.size())),
+                .public_key = PublicKey("Ed25519", Span<const u8>(pub_bytes.data(), pub_len)),
+                .private_key = PrivateKey("Ed25519", Span<const u8>(priv_bytes.data(), priv_len)),
             };
         }
     };

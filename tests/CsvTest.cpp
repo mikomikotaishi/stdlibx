@@ -20,7 +20,6 @@ using stdx::data::csv::CsvPropertyName;
 #endif
 
 using namespace stdx::test;
-using namespace stdx::literals;
 
 /**
  * @brief Basic parsing: header split, rows, field access by index and name.
@@ -57,11 +56,15 @@ void test_csv_quoting() {
  * @brief Dialects: a custom delimiter and a headerless document.
  */
 void test_csv_dialects() {
-    CsvDocument tsv = CsvDocument::parse("a\tb\tc\n1\t2\t3\n", CsvDialect::tsv());
+    CsvDocument tsv = CsvDocument::parse("a\tb\tc\n1\t2\t3\n", CsvDialect::of_tsv());
     expect_eq(tsv.header()[1], "b"s, "tab delimiter splits the header");
     expect_eq(tsv.row(0)[2], "3"s, "tab delimiter splits the row");
 
-    CsvDialect semicolon{.delimiter = ';', .quote = '"', .has_header = false};
+    CsvDialect semicolon = {
+        .delimiter = ';',
+        .quote = '"',
+        .has_header = false
+    };
     CsvDocument doc = CsvDocument::parse("1;2;3\n4;5;6\n", semicolon);
     expect(!doc.has_header(), "a headerless dialect keeps every record as data");
     expect_eq(doc.size(), 2uz, "both records are data rows");
@@ -143,8 +146,22 @@ struct Person {
  */
 void test_csv_serde() {
     Vector<Person> people = {
-        Person{.name = "Reimu", .age = 17, .active = true, .rank = Rank::SHRINE_MAIDEN, .note = "x", .secret = "y"},
-        Person{.name = "Marisa", .age = 18, .active = false, .rank = Rank::WITCH, .note = "z", .secret = "w"},
+        Person {
+            .name = "Reimu",
+            .age = 17,
+            .active = true,
+            .rank = Rank::SHRINE_MAIDEN,
+            .note = "x",
+            .secret = "y"
+        },
+        Person {
+            .name = "Marisa",
+            .age = 18,
+            .active = false,
+            .rank = Rank::WITCH,
+            .note = "z",
+            .secret = "w"
+        },
     };
 
     CsvDocument doc = CsvDocument::serialize(people);
@@ -192,8 +209,22 @@ namespace {
 
 void test_csv_rename_and_flatten() {
     Vector<Customer> rows = {
-        {.name = "Reimu", .address = {.street = "Hakurei", .city = "Gensokyo"}, .orders = 3},
-        {.name = "Nitori", .address = {.street = "River", .city = "Youkai"}, .orders = 12},
+        Customer {
+            .name = "Reimu",
+            .address = Location {
+                .street = "Hakurei",
+                .city = "Gensokyo"
+            },
+            .orders = 3
+        },
+        Customer {
+            .name = "Nitori",
+            .address = Location {
+                .street = "River",
+                .city = "Youkai"
+            },
+            .orders = 12
+        },
     };
     CsvDocument doc = CsvDocument::serialize(rows);
     require(doc.header().size() == 4, "a flattened struct contributes its fields as columns");
@@ -210,17 +241,18 @@ void test_csv_rename_and_flatten() {
 
 namespace {
     class Coordinates {
+    private:
+        f64 _lat = 0;
+        f64 _lon = 0;
     public:
         Coordinates() = default;
-        Coordinates(f64 lat, f64 lon): _lat{lat}, _lon{lon} {}
+        Coordinates(f64 lat, f64 lon):
+            _lat{lat}, _lon{lon} {}
 
         [[nodiscard]]
         f64 lat() const noexcept {
             return _lat;
         }
-    private:
-        f64 _lat = 0;
-        f64 _lon = 0;
     };
 
     struct Landmark {
@@ -230,28 +262,33 @@ namespace {
     };
 
     class [[=Reflectable]] Tally {
+    private:
+        i32 _count = 0;
     public:
         String label;
         Tally() = default;
-        Tally(String l, i32 n): label{Ops::move(l)}, _count{n} {}
+        Tally(String l, i32 n):
+            _count{n}, label{Ops::move(l)} {}
 
         [[nodiscard]]
         i32 count() const noexcept {
             return _count;
         }
-    private:
-        i32 _count = 0;
     };
 }
 
 void test_csv_private_members() {
-    Vector<Tally> tallies = {{"votes", 12}};
+    Vector<Tally> tallies = {
+        Tally {"votes", 12}
+    };
     CsvDocument marked = CsvDocument::serialize(tallies);
     require(marked.header().size() == 2, "a Reflectable class's private member is a column");
     expect_eq(marked.header()[1], "_count"s, "under its own name");
     expect_eq(marked.deserialize<Tally>()[0].count(), 12, "and reads back");
 
-    Vector<Landmark> rows = {{.name = "Peak", .position = Coordinates{35.36, 138.73}}};
+    Vector<Landmark> rows = {
+        Landmark {.name = "Peak", .position = Coordinates(35.36, 138.73)}
+    };
     CsvDocument forced = CsvDocument::serialize(rows, AllowPrivate);
     require(forced.header().size() == 3, "AllowPrivate reaches into a flattened foreign type");
     expect_eq(forced.header()[1], "_lat"s, "its private members become columns");

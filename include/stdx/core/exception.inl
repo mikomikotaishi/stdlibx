@@ -12,7 +12,7 @@ export namespace stdx::core {
      * 
      * The ArithmeticException class is used to handle exceptions related to exceptional arithmetic conditions.
      */
-    class ArithmeticException: public RuntimeException {
+    class ArithmeticException : public RuntimeException {
     public:
         using RuntimeException::RuntimeException;
     };
@@ -24,7 +24,7 @@ export namespace stdx::core {
      * 
      * The InvalidOperationException class is used to handle exceptions related to exceptional arithmetic conditions.
      */
-    class InvalidOperationException: public RuntimeException {
+    class InvalidOperationException : public RuntimeException {
     public:
         using RuntimeException::RuntimeException;
     };
@@ -36,7 +36,7 @@ export namespace stdx::core {
      *
      * The IllegalStateException class is used to handle exceptions related to illegal state errors, such as calling a function at an inappropriate time or when the object is in an inappropriate state.
      */
-    class IllegalStateException: public LogicException {
+    class IllegalStateException : public LogicException {
     public:
         using LogicException::LogicException;
     };
@@ -51,7 +51,7 @@ export namespace stdx::core {
      * It does not extend RuntimeException (unlike in Java), as passing a null pointer where it should 
      * not be passed is an invalid argument, and does not occur at runtime.
      */
-    class NullPointerException: public InvalidArgumentException {
+    class NullPointerException : public InvalidArgumentException {
     public:
         using InvalidArgumentException::InvalidArgumentException;
     };
@@ -64,7 +64,7 @@ export namespace stdx::core {
      * The NumberFormatException class is used to indicate an attempt to
      * convert a string to a numeric type, but the string does not have the appropriate format.
      */
-    class NumberFormatException: public InvalidArgumentException {
+    class NumberFormatException : public InvalidArgumentException {
     public:
         using InvalidArgumentException::InvalidArgumentException;
     };
@@ -76,7 +76,7 @@ export namespace stdx::core {
      * 
      * The UnsupportedOperationException class is used to handle exceptions related to invalid or unsupported operations.
      */
-    class UnsupportedOperationException: public RuntimeException {
+    class UnsupportedOperationException : public RuntimeException {
     public:
         using RuntimeException::RuntimeException;
     };
@@ -89,7 +89,7 @@ export namespace stdx::core {
      * The NotImplementedException class is used to handle a function call
      * on a function which has not yet been implemented.
      */
-    class NotImplementedException: public UnsupportedOperationException {
+    class NotImplementedException : public UnsupportedOperationException {
     public:
         using UnsupportedOperationException::UnsupportedOperationException;
     };
@@ -99,7 +99,7 @@ export namespace stdx::core {
      * @brief Exception thrown when attempting to access an element that does not exist.
      * @extends RuntimeException
      */
-    class NoSuchElementException: public RuntimeException {
+    class NoSuchElementException : public RuntimeException {
     public:
         using RuntimeException::RuntimeException;
     };

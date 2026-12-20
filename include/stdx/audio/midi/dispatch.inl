@@ -18,7 +18,7 @@ export namespace stdx::audio::midi {
         u8 header[8] = {};
         {
             InputFileStream f{path, OpenMode::BINARY};
-            if (!f) {
+            if (!f.is_open()) {
                 throw InvalidMidiDataException("cannot open MIDI file");
             }
             f.read(reinterpret_cast<char*>(header), sizeof(header));

@@ -465,7 +465,7 @@ export namespace stdx::sql {
             Vector<i32> results;
             results.reserve(_batch.size());
 
-            for (Vector<ParamSlot>& entry: _batch) {
+            for (Vector<ParamSlot>& entry : _batch) {
                 SQLFreeStmt(_stmt, SQL_RESET_PARAMS);
 
                 for (i32 i = 0; i < static_cast<i32>(entry.size()); ++i) {

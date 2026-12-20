@@ -10,7 +10,7 @@ namespace stdx::core {
      * @brief Definition of the UnicodeScript enumeration.
      * @version Unicode Standard 17.0
      */
-    enum class UnicodeScript: u16 {
+    enum class UnicodeScript : u16 {
         COMMON,
         LATIN,
         GREEK,

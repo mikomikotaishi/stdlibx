@@ -26,7 +26,7 @@ export namespace stdx::audio::midi {
      * The Message Type also fixes the packet's word count, so it doubles as a
      * size discriminator. See @ref UniversalMidiPacket::word_count.
      */
-    enum class MessageType: u8 {
+    enum class MessageType : u8 {
         UTILITY = 0x0,            ///< 32-bit: NOOP, JR Clock, JR Timestamp.
         SYSTEM = 0x1,             ///< 32-bit: system real-time and common.
         MIDI1_CHANNEL_VOICE = 0x2, ///< 32-bit: MIDI 1.0 channel voice in UMP form.
@@ -53,7 +53,7 @@ export namespace stdx::audio::midi {
      * MIDI 2.0. Shared opcodes keep the same numeric nibble as their 1.0
      * counterparts so translation is a straight copy of the high nibble.
      */
-    enum class Midi2Status: u8 {
+    enum class Midi2Status : u8 {
         REGISTERED_PER_NOTE_CONTROLLER = 0x00,
         ASSIGNABLE_PER_NOTE_CONTROLLER = 0x10,
         REGISTERED_CONTROLLER = 0x20,   ///< RPN, 32-bit value.
@@ -79,7 +79,7 @@ export namespace stdx::audio::midi {
      * as 64-bit MIDI 2.0 channel-voice packets. Everything else (system,
      * SysEx, flex data, stream) is the same under both.
      */
-    enum class UmpProtocol: u8 {
+    enum class UmpProtocol : u8 {
         MIDI1, ///< Channel voice as Message Type 0x2.
         MIDI2, ///< Channel voice as Message Type 0x4.
     };
@@ -265,7 +265,7 @@ export namespace stdx::audio::midi {
      * Receiver can forward it, while @ref packet() hands back the structured
      * form.
      */
-    class UmpMessage: public MidiMessage {
+    class UmpMessage : public MidiMessage {
     protected:
         UniversalMidiPacket _packet;
 
@@ -309,7 +309,7 @@ export namespace stdx::audio::midi {
      * @enum UtilityStatus
      * @brief Status field (second nibble of word 0) for Utility messages.
      */
-    enum class UtilityStatus: u8 {
+    enum class UtilityStatus : u8 {
         NOOP = 0x0,         ///< No operation; used for padding.
         JR_CLOCK = 0x1,     ///< Jitter-reduction clock.
         JR_TIMESTAMP = 0x2, ///< Jitter-reduction timestamp.
@@ -326,7 +326,7 @@ export namespace stdx::audio::midi {
      * fixed 1/31250 s tick (so the field wraps about every 2.1 s). NOOP carries
      * no payload.
      */
-    class UtilityMessage final: public UmpMessage {
+    class UtilityMessage final : public UmpMessage {
         static constexpr u32 encode(UtilityStatus status, u16 value) noexcept {
             return (static_cast<u32>(MessageType::UTILITY) << 28)
                 | (static_cast<u32>(status) << 20)
@@ -421,7 +421,7 @@ export namespace stdx::audio::midi {
      * type|group|status|data1|data2; data bytes are zero for statuses that
      * take none (e.g. Timing Clock, Tune Request).
      */
-    class SystemMessage final: public UmpMessage {
+    class SystemMessage final : public UmpMessage {
         static constexpr u32 encode(u8 group, u8 status, u8 data1, u8 data2) noexcept {
             return (static_cast<u32>(MessageType::SYSTEM) << 28)
                 | (static_cast<u32>(group & 0x0F) << 24)
@@ -565,7 +565,7 @@ export namespace stdx::audio::midi {
      *
      * Word 0 layout: type|group|status(incl. channel)|data1|data2.
      */
-    class Midi1ChannelVoiceMessage final: public UmpMessage {
+    class Midi1ChannelVoiceMessage final : public UmpMessage {
         static constexpr u32 encode(u8 group, u8 status, u8 channel, u8 d1, u8 d2) noexcept {
             return (static_cast<u32>(MessageType::MIDI1_CHANNEL_VOICE) << 28)
                 | (static_cast<u32>(group & 0x0F) << 24)
@@ -631,7 +631,7 @@ export namespace stdx::audio::midi {
      * carries the wide value. Factory statics build the common messages; the
      * raw constructor is available for the rest.
      */
-    class Midi2ChannelVoiceMessage final: public UmpMessage {
+    class Midi2ChannelVoiceMessage final : public UmpMessage {
         static constexpr u32 encode_w0(u8 group, u8 status, u8 channel, u8 b2, u8 b3) noexcept {
             return (static_cast<u32>(MessageType::MIDI2_CHANNEL_VOICE) << 28)
                 | (static_cast<u32>(group & 0x0F) << 24)
@@ -1183,7 +1183,7 @@ export namespace stdx::audio::midi {
          * @brief What one MIDI 1.0 channel has said so far.
          */
         struct ChannelState {
-            enum class Parameter: u8 { NONE, REGISTERED, ASSIGNABLE };
+            enum class Parameter : u8 { NONE, REGISTERED, ASSIGNABLE };
 
             Optional<u8> bank_msb; ///< CC 0, once seen.
             u8 bank_lsb = 0; ///< CC 32; 0 until seen.
@@ -1308,7 +1308,7 @@ export namespace stdx::audio::midi {
          * @brief Forget every channel's bank and parameter selection.
          */
         void reset() noexcept {
-            for (ChannelState& state: _state) {
+            for (ChannelState& state : _state) {
                 state = ChannelState{};
             }
         }
@@ -1322,7 +1322,7 @@ export namespace stdx::audio::midi {
      * Each packet declares its role: a message that fits in one packet is
      * COMPLETE; a longer one is START, zero or more CONTINUE, then END.
      */
-    enum class SysexStatus: u8 {
+    enum class SysexStatus : u8 {
         COMPLETE = 0x0, ///< The whole SysEx fits in this single packet.
         START = 0x1,    ///< First packet of a multi-packet SysEx.
         CONTINUE = 0x2, ///< A middle packet.
@@ -1342,7 +1342,7 @@ export namespace stdx::audio::midi {
      * packets; @c data() concatenates them in wire order so a byte-stream
      * Receiver can still forward the whole thing.
      */
-    class Sysex7Message final: public MidiMessage {
+    class Sysex7Message final : public MidiMessage {
         static constexpr u8 MAX_BYTES_PER_PACKET = 6;
 
         Vector<UniversalMidiPacket> _packets;
@@ -1365,7 +1365,7 @@ export namespace stdx::audio::midi {
 
         void sync_bytes() {
             _bytes.clear();
-            for (const UniversalMidiPacket& p: _packets) {
+            for (const UniversalMidiPacket& p : _packets) {
                 for (u8 i = 0; i < p.word_count(); ++i) {
                     const u32 w = p.word(i);
                     _bytes.push_back(static_cast<u8>((w >> 24) & 0xFF));
@@ -1390,7 +1390,7 @@ export namespace stdx::audio::midi {
             if (group > 15) {
                 throw InvalidMidiDataException("UMP group out of range");
             }
-            for (const u8 b: payload) {
+            for (const u8 b : payload) {
                 if (b > 0x7F) {
                     throw InvalidMidiDataException("SysEx7 data byte is not 7-bit");
                 }
@@ -1451,7 +1451,7 @@ export namespace stdx::audio::midi {
         [[nodiscard]]
         Vector<u8> payload() const {
             Vector<u8> out;
-            for (const UniversalMidiPacket& p: _packets) {
+            for (const UniversalMidiPacket& p : _packets) {
                 const u8 n = static_cast<u8>((p.word(0) >> 16) & 0x0F);
                 for (u8 i = 0; i < n; ++i) {
                     u8 byte;
@@ -1478,7 +1478,7 @@ export namespace stdx::audio::midi {
      * run with an 8-bit Stream ID so multiple interleaved SysEx8 streams can
      * share a group. Payload bytes are unrestricted (0-255).
      */
-    class Sysex8Message final: public MidiMessage {
+    class Sysex8Message final : public MidiMessage {
         static constexpr u8 MAX_BYTES_PER_PACKET = 13;
 
         Vector<UniversalMidiPacket> _packets;
@@ -1506,7 +1506,7 @@ export namespace stdx::audio::midi {
 
         void sync_bytes() {
             _bytes.clear();
-            for (const UniversalMidiPacket& p: _packets) {
+            for (const UniversalMidiPacket& p : _packets) {
                 for (u8 i = 0; i < p.word_count(); ++i) {
                     const u32 w = p.word(i);
                     _bytes.push_back(static_cast<u8>((w >> 24) & 0xFF));
@@ -1600,7 +1600,7 @@ export namespace stdx::audio::midi {
         [[nodiscard]]
         Vector<u8> payload() const {
             Vector<u8> out;
-            for (const UniversalMidiPacket& p: _packets) {
+            for (const UniversalMidiPacket& p : _packets) {
                 // Low nibble of byte 1 is n: stream-id byte + data bytes.
                 const u8 n = static_cast<u8>(byte_at(p, 1) & 0x0F);
                 // Data starts at byte 3 (byte 2 is the stream id).
@@ -1628,7 +1628,7 @@ export namespace stdx::audio::midi {
      *
      * Each packet is surfaced on its own; chunks are not reassembled.
      */
-    class MixedDataSetHeader final: public UmpMessage {
+    class MixedDataSetHeader final : public UmpMessage {
     public:
         static constexpr u8 STATUS = 0x8;
 
@@ -1711,7 +1711,7 @@ export namespace stdx::audio::midi {
      * with the same MDS id: two in the low half of word 0, twelve in words 1-3.
      * How many of a chunk's bytes are meaningful is the header's valid_bytes().
      */
-    class MixedDataSetPayload final: public UmpMessage {
+    class MixedDataSetPayload final : public UmpMessage {
     public:
         static constexpr u8 STATUS = 0x9;
         static constexpr usize BYTES_PER_PACKET = 14;
@@ -1771,7 +1771,7 @@ export namespace stdx::audio::midi {
      * @brief The 2-bit "address" field of a Flex Data message - whether the
      * message targets a whole group or a specific channel within it.
      */
-    enum class FlexDataAddress: u8 {
+    enum class FlexDataAddress : u8 {
         CHANNEL = 0x0, ///< Addressed to the channel in the channel field.
         GROUP = 0x1,   ///< Addressed to the whole group; channel field ignored.
     };
@@ -1792,7 +1792,7 @@ export namespace stdx::audio::midi {
      * and words 1-3 carry the 96-bit payload. A single (unfragmented) message
      * uses form 0.
      */
-    class FlexDataMessage final: public UmpMessage {
+    class FlexDataMessage final : public UmpMessage {
         static constexpr u32 encode_w0(
             u8 group, u8 form, FlexDataAddress address, u8 channel, u8 status_bank, u8 status
         ) noexcept {
@@ -1927,7 +1927,7 @@ export namespace stdx::audio::midi {
      * Stream messages describe the endpoint itself rather than musical data:
      * discovery, endpoint/device identity, and function-block configuration.
      */
-    enum class StreamStatus: u16 {
+    enum class StreamStatus : u16 {
         ENDPOINT_DISCOVERY = 0x00,
         ENDPOINT_INFO_NOTIFICATION = 0x01,
         DEVICE_IDENTITY_NOTIFICATION = 0x02,
@@ -1957,7 +1957,7 @@ export namespace stdx::audio::midi {
      * complete (0) or as the start/continue/end of a multi-packet run, mirroring
      * the SysEx fragmentation scheme.
      */
-    class UmpStreamMessage final: public UmpMessage {
+    class UmpStreamMessage final : public UmpMessage {
         static constexpr u32 encode_w0(u8 format, StreamStatus status, u16 data) noexcept {
             return (static_cast<u32>(MessageType::STREAM) << 28)
                 | (static_cast<u32>(format & 0x03) << 26)
@@ -2119,7 +2119,7 @@ export namespace stdx::audio::midi {
                 break;
             }
             case MessageType::MIDI2_CHANNEL_VOICE:
-                for (const ShortMessage& short_msg: to_midi1_messages(Midi2ChannelVoiceMessage{packet})) {
+                for (const ShortMessage& short_msg : to_midi1_messages(Midi2ChannelVoiceMessage{packet})) {
                     const Span<const u8> raw = short_msg.data();
                     out.push_back(Vector<u8>(raw.begin(), raw.end()));
                 }
@@ -2451,7 +2451,7 @@ export namespace stdx::audio::midi {
          */
         template <typename Emit>
         void consume(Span<const u32> words, Emit& emit) {
-            for (const u32 word: words) {
+            for (const u32 word : words) {
                 if (_partial_count == 0) {
                     _partial_needed = UniversalMidiPacket::words_for(
                         static_cast<MessageType>((word >> 28) & 0x0F)
@@ -2517,7 +2517,7 @@ export namespace stdx::audio::midi {
         void reset() noexcept {
             _partial_count = 0;
             _partial_needed = 0;
-            for (Optional<Vector<UniversalMidiPacket>>& run: _sysex7) {
+            for (Optional<Vector<UniversalMidiPacket>>& run : _sysex7) {
                 run.reset();
             }
             _sysex8.clear();

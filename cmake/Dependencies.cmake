@@ -31,42 +31,78 @@ elseif(STDLIBX_EXTENSIONS_COMPILE_MICROSOFT_GUIDELINES_SUPPORT_LIBRARY)
     )
 endif()
 
-find_package(Sodium QUIET MODULE)
-if(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY AND Sodium_FOUND)
-    if(sodium_VERSION)
-        message(STATUS "Found Sodium: ${sodium_LIBRARY_RELEASE} (found version \"${sodium_VERSION}\")")
-    else()
-        message(STATUS "Found Sodium: ${sodium_LIBRARY_RELEASE}")
-    endif()
-elseif(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY)
-    message(STATUS "Sodium not found. Fetching libsodium from jedisct1/libsodium...")
+# OpenSSL backs stdx::crypto (libcrypto) and, later, TLS for stdx::net (libssl).
+# FindOpenSSL ships with CMake, so there is no module to vendor the way libsodium
+# needed one. The system copy is preferred and is present almost everywhere this
+# builds - every Linux distro's libssl-dev, Homebrew's openssl@3, and the GitHub
+# runners all provide it - so the normal path compiles no OpenSSL at all.
+#
+# The source fallback mirrors the GMP block below: an ExternalProject that runs
+# OpenSSL's own Configure, built only when the system copy is genuinely absent.
+# It deliberately keeps ssl/tls enabled for the upcoming HTTPS work and strips
+# only what this project never uses (tests, docs, the openssl app, the legacy
+# provider and engines), because OpenSSL is monolithic and does not support
+# selecting individual algorithms.
+find_package(OpenSSL QUIET)
+if(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY AND OpenSSL_FOUND)
+    message(STATUS "Found OpenSSL: ${OPENSSL_CRYPTO_LIBRARY} (found version \"${OPENSSL_VERSION}\")")
+elseif(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY)
+    message(STATUS "OpenSSL not found. Building OpenSSL from official source tarball...")
+    include(ExternalProject)
 
-    set(SODIUM_DISABLE_TESTS ON CACHE BOOL "Disable libsodium tests" FORCE)
-    set(BUILD_TESTING OFF CACHE BOOL "Disable third-party tests" FORCE)
+    # A statically linked libcrypto pulls in pthreads and dlopen; the system
+    # find_package path gets these transitively, so the fallback must supply
+    # them explicitly.
+    find_package(Threads REQUIRED)
 
-    # Named Sodium (not libsodium) so the FindSodium module above and the
-    # Sodium_* variables it sets refer to the same package.
-    CPMAddPackage(
-        NAME Sodium
-        GIT_REPOSITORY https://github.com/jedisct1/libsodium.git
-        GIT_TAG 1.0.22
-        GIT_SHALLOW TRUE
+    set(OPENSSL_FALLBACK_VERSION "3.5.1")
+
+    # no-shared keeps the fallback self-contained (no runtime .so to locate);
+    # the remaining no-* options drop subsystems this project never calls while
+    # leaving ssl/tls in place for stdx::net. --gc-sections at the consuming
+    # link step then discards the unreferenced object code.
+    ExternalProject_Add(
+        openssl_external
+        URL https://www.openssl.org/source/openssl-${OPENSSL_FALLBACK_VERSION}.tar.gz
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+        CONFIGURE_COMMAND <SOURCE_DIR>/Configure
+            --prefix=<INSTALL_DIR>
+            --openssldir=<INSTALL_DIR>/ssl
+            no-shared no-tests no-docs no-apps
+            no-deprecated no-engine no-legacy no-comp
+        BUILD_COMMAND make
+        INSTALL_COMMAND make install_sw
+        BUILD_BYPRODUCTS
+            <INSTALL_DIR>/lib/libssl.a
+            <INSTALL_DIR>/lib/libcrypto.a
     )
 
-    set(_SODIUM_TARGET "")
-    if(TARGET sodium)
-        set(_SODIUM_TARGET sodium)
-    elseif(TARGET libsodium)
-        set(_SODIUM_TARGET libsodium)
-    elseif(TARGET libsodium-static)
-        set(_SODIUM_TARGET libsodium-static)
-    endif()
+    ExternalProject_Get_Property(openssl_external INSTALL_DIR)
+    set(OPENSSL_FALLBACK_INCLUDE_DIR "${INSTALL_DIR}/include")
+    # Create the include dir up front so INTERFACE_INCLUDE_DIRECTORIES can point
+    # at a path that exists at configure time (the headers arrive at build time).
+    file(MAKE_DIRECTORY "${OPENSSL_FALLBACK_INCLUDE_DIR}")
 
-    if(_SODIUM_TARGET STREQUAL "")
-        message(FATAL_ERROR "Fetched libsodium, but no usable target was found.")
-    endif()
+    set(OPENSSL_FALLBACK_CRYPTO_LIBRARY "${INSTALL_DIR}/lib/libcrypto.a")
+    set(OPENSSL_FALLBACK_SSL_LIBRARY "${INSTALL_DIR}/lib/libssl.a")
 
-    message(STATUS "Found Sodium: ${Sodium_BINARY_DIR} (found version \"1.0.22\")")
+    add_library(OpenSSL::Crypto UNKNOWN IMPORTED GLOBAL)
+    set_target_properties(OpenSSL::Crypto PROPERTIES
+        IMPORTED_LOCATION "${OPENSSL_FALLBACK_CRYPTO_LIBRARY}"
+        INTERFACE_INCLUDE_DIRECTORIES "${OPENSSL_FALLBACK_INCLUDE_DIR}"
+        INTERFACE_LINK_LIBRARIES "Threads::Threads;${CMAKE_DL_LIBS}"
+    )
+    add_dependencies(OpenSSL::Crypto openssl_external)
+
+    add_library(OpenSSL::SSL UNKNOWN IMPORTED GLOBAL)
+    set_target_properties(OpenSSL::SSL PROPERTIES
+        IMPORTED_LOCATION "${OPENSSL_FALLBACK_SSL_LIBRARY}"
+        INTERFACE_INCLUDE_DIRECTORIES "${OPENSSL_FALLBACK_INCLUDE_DIR}"
+        INTERFACE_LINK_LIBRARIES "OpenSSL::Crypto"
+    )
+    add_dependencies(OpenSSL::SSL openssl_external)
+
+    message(STATUS "Found OpenSSL: ${OPENSSL_FALLBACK_CRYPTO_LIBRARY} (found version \"${OPENSSL_FALLBACK_VERSION}\")")
 endif()
 
 find_package(GMP QUIET MODULE)

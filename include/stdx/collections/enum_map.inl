@@ -209,7 +209,7 @@ export namespace stdx::collections {
         }
 
         constexpr void clear() noexcept {
-            for (Optional<V>& slot: _slots) {
+            for (Optional<V>& slot : _slots) {
                 slot.reset();
             }
             _occupied = 0;
@@ -380,5 +380,5 @@ namespace stdx::fmt {
 }
 
 template <typename K, typename V, typename Char>
-struct stdx::fmt::formatter<EnumMap<K, V>, Char>: public Formatter<EnumMap<K, V>, Char> {};
+struct stdx::fmt::formatter<EnumMap<K, V>, Char> : public Formatter<EnumMap<K, V>, Char> {};
 #endif

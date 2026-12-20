@@ -72,7 +72,7 @@ namespace stdx::audio::midi {
      * @brief Receiver implementation that sends MIDI messages to an ALSA sequencer port.
      * @extends Receiver
      */
-    class AlsaSeqReceiver final: public Receiver {
+    class AlsaSeqReceiver final : public Receiver {
     private:
         i32 _my_port;
         i32 _dest_client;
@@ -137,7 +137,7 @@ namespace stdx::audio::midi {
                 send_bytes(client, msg.data());
                 return;
             }
-            for (const Vector<u8>& bytes: MidiTranslator::to_midi1_bytes(msg)) {
+            for (const Vector<u8>& bytes : MidiTranslator::to_midi1_bytes(msg)) {
                 send_bytes(client, Span<const u8>{bytes.data(), bytes.size()});
             }
         }
@@ -148,7 +148,7 @@ namespace stdx::audio::midi {
         }
     };
 
-    class AlsaSeqTransmitter final: public Transmitter {
+    class AlsaSeqTransmitter final : public Transmitter {
     private:
         i32 _my_port;
         Atomic<Receiver*> _rx = nullptr;
@@ -260,7 +260,7 @@ namespace stdx::audio::midi {
      * @brief MidiDevice implementation for ALSA sequencer ports.
      * @extends MidiDevice
      */
-    class AlsaSeqDevice final: public MidiDevice {
+    class AlsaSeqDevice final : public MidiDevice {
         MidiDeviceInfo _dev_info;
         i32 _target_client;
         i32 _target_port;
@@ -466,7 +466,7 @@ export namespace stdx::audio::midi {
 
         // Append any native UMP (MIDI 2.0) endpoints alongside the seq ports.
         Vector<MidiDeviceInfo> ump = enumerate_ump_endpoints();
-        for (MidiDeviceInfo& info: ump) {
+        for (MidiDeviceInfo& info : ump) {
             out.push_back(Ops::move(info));
         }
         return out;

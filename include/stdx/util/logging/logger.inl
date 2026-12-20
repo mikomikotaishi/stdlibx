@@ -160,7 +160,7 @@ export namespace stdx::util::logging {
             String message = Ops::fmt(fmt, Ops::forward<Args>(args)...);
             String timestamp = System::local_timestamp();
 
-            for (const SharedPointer<LogSink>& sink: _sinks) {
+            for (const SharedPointer<LogSink>& sink : _sinks) {
                 sink->write(timestamp, level, _name, message, _source_location_format, location);
             }
         }
@@ -284,7 +284,7 @@ export namespace stdx::util::logging {
          * @brief Flush all sinks.
          */
         void flush() const {
-            for (const SharedPointer<LogSink>& sink: _sinks) {
+            for (const SharedPointer<LogSink>& sink : _sinks) {
                 sink->flush();
             }
         }
@@ -446,7 +446,7 @@ export namespace stdx::util::logging {
             _global_sinks{builder._sinks},
             _default_level{builder._default_level},
             _source_location_format{builder._source_location_format} {
-            for (const Builder::FileSpec& file: builder._files) {
+            for (const Builder::FileSpec& file : builder._files) {
                 if (Path parent = file.path.parent_path(); !parent.empty()) {
                     stdx::fs::create_directories(parent);
                 }
@@ -459,7 +459,7 @@ export namespace stdx::util::logging {
 
             if (builder._banner) {
                 String init_message = Ops::fmt("Logging system initialized (at {})", System::local_timestamp());
-                for (const SharedPointer<LogSink>& sink: _global_sinks) {
+                for (const SharedPointer<LogSink>& sink : _global_sinks) {
                     sink->write_raw("====================BEGIN DEBUG LOG====================");
                     sink->write_raw(init_message);
                     sink->write_raw("=======================================================");
@@ -494,7 +494,7 @@ export namespace stdx::util::logging {
                 _source_location_format
             );
 
-            for (const SharedPointer<LogSink>& sink: _global_sinks) {
+            for (const SharedPointer<LogSink>& sink : _global_sinks) {
                 logger->add_sink(sink);
             }
 
@@ -524,7 +524,7 @@ export namespace stdx::util::logging {
          */
         void flush_all() {
             ScopedLock<Mutex> lock(_mutex);
-            for (const SharedPointer<LogSink>& sink: _global_sinks) {
+            for (const SharedPointer<LogSink>& sink : _global_sinks) {
                 sink->flush();
             }
         }

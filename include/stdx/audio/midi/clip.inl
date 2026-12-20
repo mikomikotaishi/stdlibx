@@ -194,7 +194,7 @@ export namespace stdx::audio::midi {
 
             UniquePointer<Sequence> seq = Pointers::unique<Sequence>(TimingType::PPQ, static_cast<i32>(*ticks_per_quarter));
             Track& track = seq->create_track();
-            for (MidiEvent& event: events) {
+            for (MidiEvent& event : events) {
                 track.add(Ops::move(event));
             }
             return seq;
@@ -208,7 +208,7 @@ export namespace stdx::audio::midi {
         THROWS(InvalidMidiDataException)
         static UniquePointer<Sequence> read(const Path& path) {
             InputFileStream f{path, OpenMode::BINARY};
-            if (!f) {
+            if (!f.is_open()) {
                 throw InvalidMidiDataException("clip: cannot open file");
             }
             Vector<u8> bytes;
@@ -253,7 +253,7 @@ export namespace stdx::audio::midi {
             };
             Vector<EventRef> merged;
             for (usize t = 0; t < seq.track_count(); ++t) {
-                for (const MidiEvent& event: seq.track(t)) {
+                for (const MidiEvent& event : seq.track(t)) {
                     merged.push_back(EventRef{event.tick, event.message.get()});
                 }
             }
@@ -272,7 +272,7 @@ export namespace stdx::audio::midi {
             advance(out, 0);
             put_packet(out, UmpStreamMessage::start_of_clip().packet());
             i64 now = 0;
-            for (const EventRef& event: merged) {
+            for (const EventRef& event : merged) {
                 const Vector<UniversalMidiPacket> packets = packets_for(*event.msg, encoder);
                 if (packets.empty()) {
                     continue;
@@ -282,7 +282,7 @@ export namespace stdx::audio::midi {
                     advance(out, at - now); // same-tick events share one clockstamp
                     now = at;
                 }
-                for (const UniversalMidiPacket& packet: packets) {
+                for (const UniversalMidiPacket& packet : packets) {
                     put_packet(out, packet);
                 }
             }
@@ -301,11 +301,11 @@ export namespace stdx::audio::midi {
         static void save(const Sequence& seq, const Path& path, UmpProtocol protocol = UmpProtocol::MIDI1, u8 group = 0) {
             const Vector<u8> bytes = write(seq, protocol, group);
             OutputFileStream f{path, OpenMode::OUT | OpenMode::BINARY};
-            if (!f) {
+            if (!f.is_open()) {
                 throw InvalidMidiDataException("clip: cannot open file for writing");
             }
             f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<StreamSize>(bytes.size()));
-            if (!f) {
+            if (!f.is_open()) {
                 throw InvalidMidiDataException("clip: write failed");
             }
         }

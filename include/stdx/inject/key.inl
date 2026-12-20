@@ -37,7 +37,7 @@ namespace stdx::inject {
      */
     export class AnnotationKey {
     public:
-        enum class Kind: u8 {
+        enum class Kind : u8 {
             EXACT, ///< Matches one specific annotation value.
             TYPE_ONLY, ///< Matches any annotation of the type.
         };

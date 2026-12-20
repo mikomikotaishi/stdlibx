@@ -5,8 +5,8 @@
  * @brief Standard library metaprogramming operations.
  */
 export namespace stdx::meta {
-    template <typename T, T v>
-    using IntegralConstant = std::integral_constant<T, v>;
+    template <typename T, T Val>
+    using IntegralConstant = std::integral_constant<T, Val>;
 
     template <bool B>
     using BooleanConstant = std::bool_constant<B>;

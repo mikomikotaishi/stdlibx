@@ -107,7 +107,7 @@ namespace stdx::util {
     [[nodiscard]]
     String format_member_as_arg(StringView member_name) {
         String formatted;
-        for (const char c: member_name) {
+        for (const char c : member_name) {
             if (c == '_') {
                 formatted += '-';
             } else if (c >= 'A' && c <= 'Z') {
@@ -203,7 +203,7 @@ export namespace stdx::util {
      * @tparam S The description text as a compile-time string.
      */
     template <FixedString S>
-    struct Description: TextAnnotation<S> {};
+    struct Description : TextAnnotation<S> {};
 
     /**
      * @struct EnvVar
@@ -212,7 +212,7 @@ export namespace stdx::util {
      * @tparam S The environment variable name as a compile-time string.
      */
     template <FixedString S>
-    struct EnvVar: TextAnnotation<S> {};
+    struct EnvVar : TextAnnotation<S> {};
 
     /**
      * @concept IsShortName
@@ -267,13 +267,13 @@ export namespace stdx::util {
 
         T result;
 
-        template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+        template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
             using Mem = typename [:field.type().value():];
 
             Optional<String> short_flag;
             Optional<String> env_name;
 
-            template for (constexpr Annotation ann: Ops::static_array(field.annotations())) {
+            template for (constexpr Annotation ann : Ops::static_array(field.annotations())) {
                 using Ann = typename [:ann.type().value():];
                 if constexpr (IsShortName<Ann>) {
                     if (short_flag.has_value()) {
@@ -359,13 +359,13 @@ export namespace stdx::util {
             "{}\n\n", command_line.empty() ? "program"sv : command_line.front()
         );
 
-        template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+        template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
             using Mem = typename [:field.type().value():];
 
             Optional<String> short_flag;
             Optional<StringView> description;
 
-            template for (constexpr Annotation ann: Ops::static_array(field.annotations())) {
+            template for (constexpr Annotation ann : Ops::static_array(field.annotations())) {
                 using Ann = typename [:ann.type().value():];
                 if constexpr (IsShortName<Ann>) {
                     short_flag = Ops::fmt("-{}", Ann::letter);

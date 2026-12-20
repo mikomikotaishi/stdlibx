@@ -160,7 +160,7 @@ namespace stdx::test {
     [[nodiscard]]
     consteval Discovered describe(Info fn, Info ns) {
         Vector<const char*> tags;
-        for (const Info tag: reflect::annotations_of_with_type(fn, ^^Tag)) {
+        for (const Info tag : reflect::annotations_of_with_type(fn, ^^Tag)) {
             tags.emplace_back(reflect::extract<Tag>(tag).value);
         }
         const Span<const char* const> stored = reflect::define_static_array(tags);
@@ -189,7 +189,7 @@ namespace stdx::test {
     [[nodiscard]]
     consteval Vector<Discovered> discovered_in(Info ns) {
         Vector<Discovered> result;
-        for (const Info member: reflect::members_of(ns, AccessContext::unchecked())) {
+        for (const Info member : reflect::members_of(ns, AccessContext::unchecked())) {
             if (is_test(member)) {
                 result.emplace_back(describe(member, ns));
             }
@@ -208,7 +208,7 @@ namespace stdx::test {
     [[nodiscard]]
     consteval DiscoveredHooks hooks_in(Info ns) {
         DiscoveredHooks hooks;
-        for (const Info member: reflect::members_of(ns, AccessContext::unchecked())) {
+        for (const Info member : reflect::members_of(ns, AccessContext::unchecked())) {
             if (!is_callback(member) || !is_hook(member)) {
                 continue;
             }
@@ -273,7 +273,7 @@ namespace stdx::test {
     inline Vector<Test> tests_from(Span<const Discovered> found) {
         Vector<Test> tests;
         tests.reserve(found.size());
-        for (const Discovered& test: found) {
+        for (const Discovered& test : found) {
             Vector<StringView> tags;
             tags.reserve(test.tag_count);
             for (usize i = 0; i < test.tag_count; ++i) {

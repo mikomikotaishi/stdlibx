@@ -5,7 +5,6 @@ import stdx;
 #ifdef STDLIBX_EXTENSIONS_COMPILE_SQL_LIBRARY
 using stdx::collections::Vector;
 using stdx::fs::Path;
-using stdx::linq::Query;
 using stdx::net::Endpoint;
 using stdx::net::IPAddress;
 using stdx::net::IPv4Address;
@@ -23,6 +22,7 @@ using stdx::sql::PreparedStatement;
 using stdx::sql::ResultSet;
 using stdx::sql::SQLException;
 using stdx::sql::Statement;
+using stdx::ranges::Query;
 using stdx::time::Seconds;
 
 using namespace stdx::test;
@@ -635,7 +635,7 @@ void test_connection_convenience() {
  * The test creates and drops its own table, so the schema doesn't matter.
  *
  * Exercises ResultSet as a single-pass input range: a range-based for loop and
- * a stdx::linq::Query pipeline (filter + project) over the live rows.
+ * a stdx::ranges::Query pipeline (filter + project) over the live rows.
  */
 void test_result_set_range() {
     Connection& c = sql_connection();
@@ -673,10 +673,10 @@ void test_result_set_range() {
     {
         ResultSet rs = c.query("SELECT id, name FROM stdx_range ORDER BY id ASC;");
         Vector<String> names = Query(rs)
-            .where([](ResultSet::Row row) -> bool {
+            .filter([](ResultSet::Row row) -> bool {
                 return row.get<i32>(1).value_or(0) >= 2;
             })
-            .select([](ResultSet::Row row) -> String {
+            .transform([](ResultSet::Row row) -> String {
                 return row.get<String>(2).value_or("");
             })
             .to<Vector<String>>();

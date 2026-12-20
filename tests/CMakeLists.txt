@@ -1,5 +1,16 @@
-# Find all test source files
+# Find all offline test source files. The online/ subdirectory is handled
+# separately below and deliberately excluded here so its network-dependent tests
+# are never built or registered with CTest unless explicitly opted into.
 file(GLOB_RECURSE TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+file(GLOB_RECURSE ONLINE_TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/online/*.cpp")
+if(ONLINE_TEST_SOURCES)
+    list(REMOVE_ITEM TEST_SOURCES ${ONLINE_TEST_SOURCES})
+endif()
+
+if(STDLIBX_BUILD_ONLINE_TESTS AND ONLINE_TEST_SOURCES)
+    message(STATUS "Online tests enabled: adding ${CMAKE_CURRENT_SOURCE_DIR}/online")
+    list(APPEND TEST_SOURCES ${ONLINE_TEST_SOURCES})
+endif()
 
 # Create an executable for each test file
 foreach(TEST_SOURCE ${TEST_SOURCES})

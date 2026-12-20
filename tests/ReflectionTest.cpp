@@ -6,7 +6,6 @@ import stdx;
 using stdx::collections::EnumMap;
 using stdx::collections::EnumSet;
 using stdx::collections::Vector;
-using stdx::linq::Query;
 using stdx::mem::Pointers;
 using stdx::mem::UniquePointer;
 using stdx::meta::reflect::AccessContext;
@@ -37,6 +36,7 @@ using stdx::meta::reflect::Type;
 using stdx::meta::reflect::TypeAlias;
 using stdx::meta::reflect::Union;
 using stdx::meta::reflect::Variable;
+using stdx::ranges::Query;
 using stdx::util::ArgumentParser;
 using stdx::util::CommandLineParserException;
 using stdx::util::Description;
@@ -379,7 +379,7 @@ void test_reflection_classes() {
     expect(field1_offset == sizeof(f64), "field y is at offset sizeof(f64)");
 
     static constexpr Span<const Method> VEC2_METHODS = Query(Ops::static_array(VEC2_CLASS.methods(ctx)))
-        .where([](Method m) -> bool { return m.name().has_value() || m.is_operator(); })
+        .filter([](Method m) -> bool { return m.name().has_value() || m.is_operator(); })
         .to_array();
     bool found_norm_squared = false;
     bool found_operator_plus = false;
@@ -471,7 +471,7 @@ void test_member_base() {
     expect(hidden.access() == AccessFlag::PRIVATE, "Field::access() agrees with is_private()");
 
     static constexpr Span<const Method> ACCESS_METHODS = Query(Ops::static_array(Class<Access>().methods(ctx)))
-        .where([](Method m) -> bool { return m.name().value_or("") == "shown"; })
+        .filter([](Method m) -> bool { return m.name().value_or("") == "shown"; })
         .to_array();
     constexpr usize shown_count = ACCESS_METHODS.size();
     expect_eq(shown_count, 1uz, "the fixture's member function is found");
@@ -853,7 +853,7 @@ void test_enum_map() {
     ordered.insert_or_assign(Suit::HEARTS, 3);
     Vector<Suit> keys;
     Vector<i32> vals;
-    for (auto [key, value]: ordered) {
+    for (auto [key, value] : ordered) {
         keys.push_back(key);
         vals.push_back(value);
     }

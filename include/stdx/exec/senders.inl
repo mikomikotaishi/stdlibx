@@ -60,6 +60,25 @@ export namespace stdx::exec {
     using RunLoop = std::execution::run_loop;
     using DefaultDomain = std::execution::default_domain;
 
+    // A trivial scheduler that completes immediately and synchronously on the
+    // thread that starts the operation (C++26).
+    using InlineScheduler = std::execution::inline_scheduler;
+
+    // Thrown when a sender's completion signatures are requested without the
+    // environment they depend on (C++26).
+    using DependentSenderError = std::execution::dependent_sender_error;
+
+    // Carries an error that a task coroutine passes to co_yield to complete with
+    // it (C++26). Pair with the Task type in exec/task.inl.
+    template <typename Error>
+    using WithError = std::execution::with_error<Error>;
+
+    // Asynchronous scopes (C++26): reference-counted scopes that track in-flight
+    // spawned operations. counting_scope can additionally request stop for all
+    // the operations it tracks; simple_counting_scope cannot.
+    using SimpleCountingScope = std::execution::simple_counting_scope;
+    using CountingScope = std::execution::counting_scope;
+
     class [[nodiscard]] ForwardProgressGuarantee final {
     public:
         using Self = std::execution::forward_progress_guarantee;
@@ -70,7 +89,7 @@ export namespace stdx::exec {
     private:
         const Self value;
     public:
-        constexpr Endian(Self value) noexcept:
+        constexpr ForwardProgressGuarantee(Self value) noexcept:
             value{value} {}
 
         constexpr operator Self() const noexcept {
@@ -151,14 +170,19 @@ export namespace stdx::exec {
         using SetStopped = std::execution::set_stopped_t;
         using GetEnv = std::execution::get_env_t;
 
-        // Queries
+        // Queries. Note the namespace split in C++26: forwarding_query,
+        // get_allocator and get_stop_token live in namespace std; the scheduler
+        // and domain queries live in std::execution.
         using GetScheduler = std::execution::get_scheduler_t;
+        using GetStartScheduler = std::execution::get_start_scheduler_t;
         using GetDelegationScheduler = std::execution::get_delegation_scheduler_t;
-        using GetAllocator = std::execution::get_allocator_t;
-        using GetStopToken = std::execution::get_stop_token_t;
+        using GetAllocator = std::get_allocator_t;
+        using GetStopToken = std::get_stop_token_t;
         using GetDomain = std::execution::get_domain_t;
+        using GetCompletionDomain = std::execution::get_completion_domain_t;
         using GetForwardProgressGuarantee = std::execution::get_forward_progress_guarantee_t;
-        using ForwardingQuery = std::execution::forwarding_query_t;
+        using GetAwaitCompletionAdaptor = std::execution::get_await_completion_adaptor_t;
+        using ForwardingQuery = std::forwarding_query_t;
 
         template <typename Qur>
         using GetCompletionScheduler = std::execution::get_completion_scheduler_t<Qur>;
@@ -181,7 +205,14 @@ export namespace stdx::exec {
         // Scheduling adaptors
         using StartsOn = std::execution::starts_on_t;
         using ContinuesOn = std::execution::continues_on_t;
+        using ScheduleFrom = std::execution::schedule_from_t;
         using On = std::execution::on_t;
+        using Affine = std::execution::affine_t;
+
+        // Cancellation adaptors. Exported as a value via decltype rather than a
+        // _t alias: unstoppable is a composed CPO expression, not guaranteed to
+        // name a dedicated type.
+        using Unstoppable = decltype(std::execution::unstoppable);
 
         // Composition adaptors
         using WhenAll = std::execution::when_all_t;
@@ -200,12 +231,17 @@ export namespace stdx::exec {
         // Environment adaptors
         using WriteEnv = decltype(std::execution::write_env);
 
+        // Async-scope adaptors
+        using Associate = std::execution::associate_t;
+
         // Coroutine utilities
         using AsAwaitable = std::execution::as_awaitable_t;
 
-        // Sender consumers
-        using SyncWait = std::execution::sync_wait_t;
-        using SyncWaitWithVariant = std::execution::sync_wait_with_variant_t;
+        // Sender consumers. C++26 places sync_wait / sync_wait_with_variant in
+        // std::this_thread (they block the calling thread), not std::execution;
+        // spawn / spawn_future stay in std::execution.
+        using SyncWait = std::this_thread::sync_wait_t;
+        using SyncWaitWithVariant = std::this_thread::sync_wait_with_variant_t;
         using Spawn = std::execution::spawn_t;
         using SpawnFuture = std::execution::spawn_future_t;
     }
@@ -220,15 +256,18 @@ export namespace stdx::exec {
 
     // Queries
     inline constexpr types::GetScheduler GetScheduler = std::execution::get_scheduler;
+    inline constexpr types::GetStartScheduler GetStartScheduler = std::execution::get_start_scheduler;
     inline constexpr types::GetDelegationScheduler GetDelegationScheduler = std::execution::get_delegation_scheduler;
-    inline constexpr types::GetAllocator GetAllocator = std::execution::get_allocator;
-    inline constexpr types::GetStopToken GetStopToken = std::execution::get_stop_token;
+    inline constexpr types::GetAllocator GetAllocator = std::get_allocator;
+    inline constexpr types::GetStopToken GetStopToken = std::get_stop_token;
     inline constexpr types::GetDomain GetDomain = std::execution::get_domain;
+    inline constexpr types::GetCompletionDomain GetCompletionDomain = std::execution::get_completion_domain;
     inline constexpr types::GetForwardProgressGuarantee GetForwardProgressGuarantee = std::execution::get_forward_progress_guarantee;
-    inline constexpr types::ForwardingQuery ForwardingQuery = std::execution::forwarding_query;
+    inline constexpr types::GetAwaitCompletionAdaptor GetAwaitCompletionAdaptor = std::execution::get_await_completion_adaptor;
+    inline constexpr types::ForwardingQuery ForwardingQuery = std::forwarding_query;
 
     template <typename Qur>
-    inline constexpr types::GetCompletionScheduler<Query> GetCompletionScheduler = std::execution::get_completion_scheduler<Qur>;
+    inline constexpr types::GetCompletionScheduler<Qur> GetCompletionScheduler = std::execution::get_completion_scheduler<Qur>;
 
     // Sender factories
     inline constexpr types::Just Just = std::execution::just;
@@ -248,7 +287,12 @@ export namespace stdx::exec {
     // Scheduling adaptors
     inline constexpr types::StartsOn StartsOn = std::execution::starts_on;
     inline constexpr types::ContinuesOn ContinuesOn = std::execution::continues_on;
+    inline constexpr types::ScheduleFrom ScheduleFrom = std::execution::schedule_from;
     inline constexpr types::On On = std::execution::on;
+    inline constexpr types::Affine Affine = std::execution::affine;
+
+    // Cancellation adaptors
+    inline constexpr types::Unstoppable Unstoppable = std::execution::unstoppable;
 
     // Composition adaptors
     inline constexpr types::WhenAll WhenAll = std::execution::when_all;
@@ -267,12 +311,15 @@ export namespace stdx::exec {
     // Environment adaptors
     inline constexpr types::WriteEnv WriteEnv = std::execution::write_env;
 
+    // Async-scope adaptors
+    inline constexpr types::Associate Associate = std::execution::associate;
+
     // Coroutine utilities
     inline constexpr types::AsAwaitable AsAwaitable = std::execution::as_awaitable;
 
     // Sender consumers
-    inline constexpr types::SyncWait SyncWait = std::execution::sync_wait;
-    inline constexpr types::SyncWaitWithVariant SyncWaitWithVariant = std::execution::sync_wait_with_variant;
+    inline constexpr types::SyncWait SyncWait = std::this_thread::sync_wait;
+    inline constexpr types::SyncWaitWithVariant SyncWaitWithVariant = std::this_thread::sync_wait_with_variant;
     inline constexpr types::Spawn Spawn = std::execution::spawn;
     inline constexpr types::SpawnFuture SpawnFuture = std::execution::spawn_future;
     #endif

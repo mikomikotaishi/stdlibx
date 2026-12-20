@@ -9,7 +9,7 @@ export namespace stdx::audio::midi {
      * @enum MidiBackend
      * @brief Backend identifier - which OS MIDI system a device comes from.
      */
-    enum class MidiBackend: u8 {
+    enum class MidiBackend : u8 {
         NONE, ///< No MIDI support; placeholder for error cases.
         ALSA_SEQ, ///< Linux: ALSA sequencer API (virtual ports, synths, etc.)
         ALSA_RAW_MIDI, ///< Linux: ALSA raw MIDI API (physical ports, no synths)

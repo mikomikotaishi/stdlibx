@@ -47,4 +47,4 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<Toml>: public Formatter<Toml> {};
+struct stdx::fmt::formatter<Toml> : public Formatter<Toml> {};

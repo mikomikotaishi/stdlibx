@@ -122,7 +122,7 @@ namespace stdx::core {
 }
 
 template <>
-struct stdx::core::hash<Tier>: public Hash<Tier> {};
+struct stdx::core::hash<Tier> : public Hash<Tier> {};
 
 namespace {
     /**

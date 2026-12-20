@@ -3,7 +3,7 @@ import stdx;
 using stdx::collections::HashMap;
 using stdx::collections::TreeMap;
 using stdx::collections::Vector;
-using stdx::linq::Query;
+using stdx::ranges::Query;
 
 using namespace stdx::test;
 
@@ -11,33 +11,33 @@ void test_basic_operations() {
     Vector<i32> numbers = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 
     Vector<i32> evens = Query(numbers)
-        .where([](i32 x) -> bool { return x % 2 == 0; })
+        .filter([](i32 x) -> bool { return x % 2 == 0; })
         .to<Vector>();
-    expect_eq(evens, Vector<i32>{2, 4, 6, 8, 10}, "where: even numbers");
+    expect_eq(evens, Vector<i32>{2, 4, 6, 8, 10}, "filter: even numbers");
 
     Vector<i32> squares = Query(numbers)
-        .select([](i32 x) -> i32 { return x * x; })
+        .transform([](i32 x) -> i32 { return x * x; })
         .to<Vector<i32>>();
-    expect_eq(squares, Vector<i32>{1, 4, 9, 16, 25, 36, 49, 64, 81, 100}, "select: squares");
+    expect_eq(squares, Vector<i32>{1, 4, 9, 16, 25, 36, 49, 64, 81, 100}, "transform: squares");
 
     Vector<i32> incremented = Query<Vector<i32>>::from(numbers)
-        .select([](i32 x) -> i32 { return x + 1; })
+        .transform([](i32 x) -> i32 { return x + 1; })
         .to<Vector>();
-    expect_eq(incremented, Vector<i32>{2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, "select via from(): +1");
+    expect_eq(incremented, Vector<i32>{2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, "transform via from(): +1");
 
     Vector<String> to_strings = Query<>::from(numbers)
-        .select([](i32 x) -> String { return Integer::to_string(x); })
+        .transform([](i32 x) -> String { return Integer::to_string(x); })
         .to<Vector>();
     expect_eq(
         to_strings,
         Vector<String>{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"},
-        "select: to strings"
+        "transform: to strings"
     );
 
     Vector<i32> skipped = Query(numbers)
-        .skip(5)
+        .drop(5)
         .to<Vector>();
-    expect_eq(skipped, Vector<i32>{6, 7, 8, 9, 10}, "skip 5");
+    expect_eq(skipped, Vector<i32>{6, 7, 8, 9, 10}, "drop 5");
 
     Vector<i32> taken = Query(numbers)
         .take(3)
@@ -49,8 +49,8 @@ void test_chaining() {
     Vector<i32> numbers = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 
     Vector<i32> result = Query(numbers)
-        .where([](i32 x) -> bool { return x % 2 == 0; })
-        .select([](i32 x) -> i32 { return x * x; })
+        .filter([](i32 x) -> bool { return x % 2 == 0; })
+        .transform([](i32 x) -> i32 { return x * x; })
         .take(3)
         .to<Vector>();
     expect_eq(result, Vector<i32>{4, 16, 36}, "evens squared, first 3");
@@ -149,12 +149,12 @@ void test_with_strings() {
     Vector<String> words = {"apple", "banana", "apricot", "blueberry", "avocado"};
 
     Vector<String> words_of_a = Query(words)
-        .where([](const String& s) -> bool { return s[0] == 'a'; })
+        .filter([](const String& s) -> bool { return s[0] == 'a'; })
         .to<Vector<String>>();
     expect_eq(words_of_a, Vector<String>{"apple", "apricot", "avocado"}, "words starting with 'a'");
 
     Vector<usize> lengths = Query(words)
-        .select([](const String& s) -> usize { return s.size(); })
+        .transform([](const String& s) -> usize { return s.size(); })
         .to<Vector<usize>>();
     expect_eq(lengths, Vector<usize>{5, 6, 7, 9, 7}, "word lengths");
 
@@ -165,9 +165,9 @@ void test_skip_take_while() {
     Vector<i32> numbers = {1, 2, 3, 10, 20, 30, 4, 5};
 
     Vector<i32> skipped = Query(numbers)
-        .skip_while([](i32 x) -> bool { return x < 10; })
+        .drop_while([](i32 x) -> bool { return x < 10; })
         .to<Vector>();
-    expect_eq(skipped, Vector<i32>{10, 20, 30, 4, 5}, "skip_while < 10");
+    expect_eq(skipped, Vector<i32>{10, 20, 30, 4, 5}, "drop_while < 10");
 
     Vector<i32> taken = Query(numbers)
         .take_while([](i32 x) -> bool { return x < 10; })
@@ -189,7 +189,7 @@ void test_min_max_sum() {
         "aggregate: product"
     );
     expect_eq(
-        Query(numbers).where([](i32 x) -> bool { return x % 2 == 0; }).sum(),
+        Query(numbers).filter([](i32 x) -> bool { return x % 2 == 0; }).sum(),
         10,
         "sum of evens"
     );
@@ -210,14 +210,14 @@ void test_select_many() {
     Vector<Vector<i32>> nested = {{1, 2}, {3, 4}, {5, 6}};
 
     Vector<i32> flat = Query(nested)
-        .select_many([](const Vector<i32>& v) -> const Vector<i32>& { return v; })
+        .join_transform([](const Vector<i32>& v) -> const Vector<i32>& { return v; })
         .to<Vector>();
     expect_eq(flat, Vector<i32>{1, 2, 3, 4, 5, 6}, "select_many (flatten)");
 
     Vector<i32> flat_2 = Query(nested)
-        .flatten()
+        .join()
         .to<Vector>();
-    expect_eq(flat_2, Vector<i32>{1, 2, 3, 4, 5, 6}, "flatten");
+    expect_eq(flat_2, Vector<i32>{1, 2, 3, 4, 5, 6}, "join");
 }
 
 void test_keys_values() {
@@ -234,7 +234,7 @@ void test_keys_values() {
     expect_eq(scores, Vector<i32>{90, 85, 92}, "values");
 
     Vector<String> top_students = Query(entries)
-        .where([](const Pair<String, i32>& p) -> bool { return p.second >= 90; })
+        .filter([](const Pair<String, i32>& p) -> bool { return p.second >= 90; })
         .keys()
         .to<Vector<String>>();
     expect_eq(top_students, Vector<String>{"Alice", "Carol"}, "keys where score >= 90");
@@ -252,7 +252,7 @@ void test_keys_values() {
     expect_eq(tree_values, Vector<i32>{90, 85, 92}, "TreeMap values (key order)");
 
     Vector<String> tree_top = Query(tree_scores)
-        .where([](const Pair<const String, i32>& p) -> bool { return p.second >= 90; })
+        .filter([](const Pair<const String, i32>& p) -> bool { return p.second >= 90; })
         .keys()
         .to<Vector<String>>();
     expect_eq(tree_top, Vector<String>{"alice", "carol"}, "TreeMap keys where score >= 90");
@@ -300,7 +300,7 @@ void test_zip() {
 
     Vector<String> formatted = Query(names)
         .zip(scores)
-        .select([](auto pair) -> String {
+        .transform([](auto pair) -> String {
             auto [name, score] = pair;
             return Ops::fmt("{}: {}", name, score);
         })
@@ -317,7 +317,7 @@ void test_for_each() {
 
     Vector<i32> odds;
     Query(numbers)
-        .where([](i32 x) -> bool { return x % 2 != 0; })
+        .filter([](i32 x) -> bool { return x % 2 != 0; })
         .for_each([&](i32 x) -> void { odds.push_back(x); });
     expect_eq(odds, Vector<i32>{1, 3, 5}, "for_each over odds");
 }
@@ -328,14 +328,14 @@ void test_complex_chain() {
     Vector<i32> result = Query(data)
         .distinct()
         .order_by([](i32 x) -> i32 { return x; })
-        .skip(2)
+        .drop(2)
         .take(4)
         .reverse()
         .to<Vector>();
     expect_eq(result, Vector<i32>{6, 5, 4, 3}, "complex chain");
 
     usize n = Query(data)
-        .where([](i32 x) -> bool { return x % 2 == 0; })
+        .filter([](i32 x) -> bool { return x % 2 == 0; })
         .distinct()
         .count();
     expect_eq(n, 3uz, "distinct even count");
@@ -372,7 +372,7 @@ void test_split() {
     StringView log = "INFO :: load :: INFO :: ready";
     Vector<String> infos = Query(log)
         .split<String>(" :: ")
-        .where([](const String& s) -> bool { return s != "INFO"; })
+        .filter([](const String& s) -> bool { return s != "INFO"; })
         .to<Vector>();
     expect_eq(infos, Vector<String>{"load", "ready"}, "split + filter");
 
@@ -393,7 +393,7 @@ void test_split() {
 
     Vector<i32> sums = Query(numbers)
         .split(0)
-        .select([](auto&& piece) -> i32 {
+        .transform([](auto&& piece) -> i32 {
             i32 total = 0;
             for (i32 x: piece) {
                 total += x;

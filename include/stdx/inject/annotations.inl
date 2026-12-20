@@ -10,7 +10,7 @@ export namespace stdx::inject {
      * @brief Base exception for all dependency injection errors.
      * @extends Exception
      */
-    class InjectionException: public Exception {
+    class InjectionException : public Exception {
     private:
         String _msg; ///< Human-readable error message.
     public:
@@ -28,7 +28,7 @@ export namespace stdx::inject {
      * @brief Thrown when no binding exists for a requested type.
      * @extends InjectionException
      */
-    class NoBindingException: public InjectionException {
+    class NoBindingException : public InjectionException {
     public:
         using InjectionException::InjectionException;
     };
@@ -42,7 +42,7 @@ export namespace stdx::inject {
      *
      * @extends InjectionException
      */
-    class SingletonAccessException: public InjectionException {
+    class SingletonAccessException : public InjectionException {
     public:
         using InjectionException::InjectionException;
     };
@@ -141,5 +141,5 @@ namespace stdx::core {
 }
 
 template <>
-struct stdx::core::hash<Named>: public Hash<Named> {};
+struct stdx::core::hash<Named> : public Hash<Named> {};
 #endif

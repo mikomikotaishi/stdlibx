@@ -2,7 +2,7 @@
 
 using stdx::collections::TreeMap;
 using stdx::collections::Vector;
-using stdx::linq::Query;
+using stdx::ranges::Query;
 using stdx::ranges::views::Filter;
 using stdx::text::regex::Regex;
 using stdx::text::regex::SyntaxOption;
@@ -71,7 +71,7 @@ namespace stdx::fs {
                             }
                             chunks.emplace_back(pattern.begin() + i, pattern.begin() + j);
                             bool first = false;
-                            for (String& s: chunks) {
+                            for (String& s : chunks) {
                                 string_replace(s, "\\", R"(\\)");
                                 string_replace(s, "-", R"(\-)");
                                 if (first) {
@@ -111,7 +111,7 @@ namespace stdx::fs {
                     static constexpr StringView SPECIAL_CHARACTERS = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f";
                     static TreeMap<i32, String> special_characters_map;
                     if (special_characters_map.empty()) {
-                        for (const char& sc: SPECIAL_CHARACTERS) {
+                        for (const char& sc : SPECIAL_CHARACTERS) {
                             special_characters_map.insert(
                                 {static_cast<i32>(sc), Ops::fmt("\\{}", String(1, sc))}
                             );
@@ -140,7 +140,7 @@ namespace stdx::fs {
     [[nodiscard]]
     Vector<Path> filter(const Vector<Path>& names, const String& pattern) noexcept {
         return Query(names)
-            .where([pattern](const Path& name) {
+            .filter([pattern](const Path& name) {
                 return filename_match(name, pattern);
             })
             .to<Vector<Path>>();
@@ -192,7 +192,7 @@ namespace stdx::fs {
         }
         if (exists(current)) {
             try {
-                for (const DirectoryEntry& entry: DirectoryIterator(
+                for (const DirectoryEntry& entry : DirectoryIterator(
                     current,
                     DirectoryOptions::FOLLOW_DIRECTORY_SYMLINK | DirectoryOptions::SKIP_PERMISSION_DENIED
                 )) {
@@ -211,10 +211,10 @@ namespace stdx::fs {
     Vector<Path> listdir_recursive(const Path& dir, bool dironly) noexcept {
         Vector<Path> result;
         Vector<Path> names = iterate_over_directory(dir, dironly);
-        for (Path& p: names) {
+        for (Path& p : names) {
             if (!is_hidden(p)) {
                 result.emplace_back(p);
-                for (Path& q: listdir_recursive(p, dironly)) {
+                for (Path& q : listdir_recursive(p, dironly)) {
                     result.emplace_back(q);
                 }
             }
@@ -228,7 +228,7 @@ namespace stdx::fs {
         if (exists(dir)) {
             result.emplace_back(".");
         }
-        for (Path& d: listdir_recursive(dir, dironly)) {
+        for (Path& d : listdir_recursive(dir, dironly)) {
             result.emplace_back(d);
         }
         return result;
@@ -238,7 +238,7 @@ namespace stdx::fs {
     Vector<Path> glob_over_pattern(const Path& dir, const String& pattern, bool dironly) noexcept {
         Vector<Path> names = iterate_over_directory(dir, dironly);
         Vector<Path> filtered;
-        for (Path& name: names) {
+        for (Path& name : names) {
             if (!is_hidden(name)) {
                 filtered.emplace_back(name.filename());
             }
@@ -308,8 +308,8 @@ namespace stdx::fs {
             glob_in_dir = glob_over_base;
         }
 
-        for (Path& d: dirs) {
-            for (Path& name: glob_in_dir(d, base.string(), dironly)) {
+        for (Path& d : dirs) {
+            for (Path& name : glob_in_dir(d, base.string(), dironly)) {
                 Path subresult = name;
                 if (name.parent_path().empty()) {
                     subresult = d / name;
@@ -335,8 +335,8 @@ export namespace stdx::fs {
     [[nodiscard]]
     Vector<Path> glob(const Vector<Path>& paths, bool recursive = false, bool dironly = false) noexcept {
         return Query(paths)
-            .select_many([recursive, dironly](const Path& path) -> Vector<Path> {
-                return glob_impl(path.string(), recursive, dironly);
+            .join_transform([recursive, dironly](const Path& path) {
+                return stdx::ranges::views::All(glob_impl(path.string(), recursive, dironly));
             })
             .to<Vector<Path>>();
     }
@@ -366,10 +366,10 @@ export namespace stdx::fs {
      */
     [[nodiscard]]
     Generator<Path> walk(const Path& dir, bool dironly = false) {
-        for (const Path& entry: iterate_over_directory(dir, dironly)) {
+        for (const Path& entry : iterate_over_directory(dir, dironly)) {
             if (!is_hidden(entry)) {
                 co_yield entry;
-                for (const Path& child: walk(entry, dironly)) {
+                for (const Path& child : walk(entry, dironly)) {
                     co_yield child;
                 }
             }

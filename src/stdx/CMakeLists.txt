@@ -12,6 +12,22 @@ target_sources(stdlibx_stdx
     ${STDX_MODULES}
 )
 
+# Serialize the two partitions whose global module fragment textually includes a
+# C++ library header (<gmpxx.h>, <gsl/gsl>) against the rest of the module build.
+# Compiled concurrently with the other heavy :main consumers, GCC 16's module
+# reader intermittently raises a spurious "conflicting type for imported
+# declaration" as those headers' copy of a std hidden friend races :main's
+# re-exported import std. A per-source JOB_POOL_COMPILE (the depth-1
+# stdexec_serial pool from the top-level CMakeLists) pins just these two to one
+# at a time; every other .cppm still builds in parallel. See the pool's
+# definition for the full rationale. The property is a no-op under non-Ninja
+# generators, which is fine - the race has only been observed under Ninja.
+set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/math.gmp.cppm"
+    "${CMAKE_CURRENT_SOURCE_DIR}/stdx.gsl.cppm"
+    PROPERTIES JOB_POOL_COMPILE stdexec_serial
+)
+
 configure_cpp_module_target(stdlibx_stdx)
 
 target_include_directories(stdlibx_stdx 
@@ -77,23 +93,16 @@ if(STDLIBX_EXTENSIONS_COMPILE_LUA_LIBRARY AND Lua_FOUND)
     target_link_libraries(stdlibx_stdx PUBLIC Lua::Lua)
 endif()
 
-if(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY AND Sodium_FOUND)
-    target_compile_definitions(stdlibx_stdx PRIVATE STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY)
-
-    if(DEFINED sodium_INCLUDE_DIR)
-        target_include_directories(stdlibx_stdx PUBLIC ${sodium_INCLUDE_DIR})
-    endif()
-
-    if(TARGET sodium)
-        target_link_libraries(stdlibx_stdx PUBLIC sodium)
-    elseif(DEFINED sodium_LIBRARIES)
-        target_link_libraries(stdlibx_stdx PUBLIC ${sodium_LIBRARIES})
-    else()
-        message(FATAL_ERROR "Sodium found, but no usable target or libraries were provided.")
-    endif()
-elseif(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY)
-    target_compile_definitions(stdlibx_stdx PRIVATE STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY)
-    target_link_libraries(stdlibx_stdx PUBLIC ${_SODIUM_TARGET})
+# Both the system find_package path and the source fallback in Dependencies.cmake
+# expose the same OpenSSL::Crypto imported target (carrying its own include dirs),
+# so one branch covers both - no Sodium_FOUND-style fork is needed. libssl is
+# linked separately when the TLS work in stdx::net lands.
+if(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY)
+    target_compile_definitions(stdlibx_stdx PRIVATE STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY)
+    # libcrypto backs stdx::crypto; libssl backs the TLS stream in stdx::net
+    # (net/tls.inl). OpenSSL::SSL already pulls in OpenSSL::Crypto transitively,
+    # but both are named so the dependency is explicit at each use site.
+    target_link_libraries(stdlibx_stdx PUBLIC OpenSSL::Crypto OpenSSL::SSL)
 endif()
 
 if(STDLIBX_EXTENSIONS_COMPILE_MICROSOFT_GUIDELINES_SUPPORT_LIBRARY)

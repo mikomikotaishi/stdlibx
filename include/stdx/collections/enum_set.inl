@@ -46,7 +46,7 @@ export namespace stdx::collections {
         constexpr EnumSet() noexcept = default;
 
         constexpr EnumSet(InitializerList<E> values) noexcept {
-            for (E v: values) {
+            for (E v : values) {
                 if (usize i = index_of(v); i < CAPACITY) {
                     _bits.set(i);
                 }
@@ -335,5 +335,5 @@ namespace stdx::fmt {
 }
 
 template <typename T, typename Char>
-struct stdx::fmt::formatter<EnumSet<T>, Char>: public Formatter<EnumSet<T>, Char> {};
+struct stdx::fmt::formatter<EnumSet<T>, Char> : public Formatter<EnumSet<T>, Char> {};
 #endif

@@ -328,7 +328,7 @@ export namespace stdx::time {
      * @brief Exception thrown upon a problem with creating, querying or manipulating date-time objects.
      * @extends RuntimeException
      */
-    class DateTimeException: public RuntimeException {
+    class DateTimeException : public RuntimeException {
     public:
         using RuntimeException::RuntimeException;
     };
@@ -491,14 +491,14 @@ using stdx::time::Weekday;
 
 namespace stdx::fmt {
     template <>
-    struct Formatter<Month>: public formatter<Month::Self> {};
+    struct Formatter<Month> : public formatter<Month::Self> {};
 
     template <>
-    struct Formatter<Weekday>: public formatter<Weekday::Self> {};
+    struct Formatter<Weekday> : public formatter<Weekday::Self> {};
 }
 
 template <>
-struct stdx::fmt::formatter<Month>: public Formatter<Month> {};
+struct stdx::fmt::formatter<Month> : public Formatter<Month> {};
 
 template <>
-struct stdx::fmt::formatter<Weekday>: public Formatter<Weekday> {};
+struct stdx::fmt::formatter<Weekday> : public Formatter<Weekday> {};

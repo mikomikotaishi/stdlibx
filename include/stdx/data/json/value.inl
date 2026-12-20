@@ -1,5 +1,10 @@
 #pragma once
 
+using stdx::collections::Vector;
+using stdx::fs::Path;
+using stdx::io::IOException;
+using stdx::io::Scanner;
+
 /**
  * @namespace stdx::data::json
  * @brief JSON parsing, construction, and serialization (ECMA-404 / RFC 8259).
@@ -180,7 +185,7 @@ export namespace stdx::data::json {
          * survives a round-trip without acquiring a ".0" is usually what a reader
          * expects). A freshly default-constructed Json is NULL_VALUE.
          */
-        enum class Type: u8 {
+        enum class Type : u8 {
             NULL_VALUE, ///< JSON null (also the state of a default-constructed Json).
             BOOLEAN, ///< true or false.
             INTEGER, ///< A number that was read, or stored, as an integer.
@@ -331,7 +336,7 @@ export namespace stdx::data::json {
                 default:
                     return Type::OBJECT;
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         [[nodiscard]]
@@ -577,10 +582,9 @@ export namespace stdx::data::json {
          * @return A reference to the member value.
          * @throws JsonTypeException if this holds a non-object, non-null value.
          *
-         * Present so a bare string literal subscript picks the string-key
-         * accessor outright, rather than being ambiguous between the StringView
-         * overload (a user conversion) and the usize overload (via array-to-
-         * pointer decay). Delegates to the StringView form.
+         * Lets a bare string literal select the key accessor exactly. Without
+         * it, the implicit conversion from Json to a builtin type makes the
+         * built-in subscript a competing candidate.
          */
         [[nodiscard]]
         THROWS(JsonTypeException)
@@ -706,6 +710,29 @@ export namespace stdx::data::json {
         }
 
         /**
+         * @brief Accesses an array element by any integral index.
+         *
+         * Exists so a literal such as `json[0]` selects an exact-match template
+         * instead of competing with the `const char*` key overload (a null
+         * pointer constant converts to `const char*`). Forwards to the usize
+         * form, so the bounds check is the same. A negative index wraps to a
+         * large usize and fails that check.
+         */
+        template <Integral I>
+        [[nodiscard]]
+        THROWS(JsonTypeException)
+        Json& operator[](I index) {
+            return (*this)[static_cast<usize>(index)];
+        }
+
+        template <Integral I>
+        [[nodiscard]]
+        THROWS(JsonTypeException)
+        const Json& operator[](I index) const {
+            return (*this)[static_cast<usize>(index)];
+        }
+
+        /**
          * @brief Appends an element, creating the array if this is null.
          * @param v The element to append.
          * @throws JsonTypeException if this holds a non-array, non-null value.
@@ -755,7 +782,7 @@ export namespace stdx::data::json {
                 case Type::OBJECT:
                     return "object";
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -772,12 +799,82 @@ export namespace stdx::data::json {
         static Json parse(StringView text);
 
         /**
+         * @brief Reads and parses a JSON file.
+         * @param path The file to read.
+         * @return The parsed value.
+         * @throws IOException if the file cannot be read.
+         * @throws JsonParseException if its contents are not well-formed JSON.
+         *
+         * The convenience that turns a path straight into a value. The two
+         * failure kinds stay separate: a missing or unreadable file is an
+         * {@link IOException}, malformed contents a {@link JsonParseException}.
+         *
+         * A distinct name rather than a {@code parse(const Path&)} overload: a
+         * string literal converts equally to {@link StringView} and {@link Path},
+         * so overloading on the two would make {@code parse("...")} ambiguous.
+         * Naming the file form keeps {@code parse} unambiguously "parse this
+         * text."
+         */
+        [[nodiscard]]
+        THROWS(IOException, JsonParseException)
+        static Json parse_file(const Path& path);
+
+        /**
+         * @brief Writes this value to a file as pretty-printed JSON, replacing any existing file.
+         * @param path The file to write.
+         * @throws IOException if the file cannot be written.
+         *
+         * Uses @ref dump, the indented form, so the file is readable by hand.
+         * The write is atomic. Pairs with @ref parse_file.
+         */
+        THROWS(IOException)
+        void write_file(const Path& path) const;
+
+        /**
+         * @brief Drains a {@link Scanner} and parses its content as JSON.
+         * @param scanner The scanner to consume to exhaustion.
+         * @return The parsed value.
+         * @throws IOException if the scanner's source fails mid-read.
+         * @throws JsonParseException if the drained content is not well-formed JSON.
+         *
+         * For flowing a {@link Scanner} you already hold straight into a value.
+         * The scanner is read by line and rejoined with '\n', so this parses its
+         * textual content; since JSON is whitespace-insensitive, the result
+         * matches parsing the same document from a file. Unlike the string and
+         * path forms this is an overload, not a distinct name: a {@code Scanner&}
+         * is convertible to neither {@link StringView} nor {@link Path}, so no
+         * ambiguity arises.
+         */
+        [[nodiscard]]
+        THROWS(IOException, JsonParseException)
+        static Json parse(Scanner& scanner);
+
+        /**
          * @brief Parses JSON text, reporting failure as an empty Optional.
          * @param text The document.
          * @return The parsed value, or an empty Optional if @p text is malformed.
          */
         [[nodiscard]]
         static Optional<Json> try_parse(StringView text) noexcept;
+
+        /**
+         * @brief Reads and parses a JSON file, reporting any failure as an empty Optional.
+         * @param path The file to read.
+         * @return The parsed value, or an empty Optional if the file cannot be read or is malformed.
+         *
+         * Collapses both failure kinds into {@code nullopt}; use @ref parse_file
+         * when a missing file and a malformed one call for different handling.
+         */
+        [[nodiscard]]
+        static Optional<Json> try_parse_file(const Path& path) noexcept;
+
+        /**
+         * @brief Drains a {@link Scanner} and parses it, reporting any failure as an empty Optional.
+         * @param scanner The scanner to consume.
+         * @return The parsed value, or an empty Optional if the source fails or the content is malformed.
+         */
+        [[nodiscard]]
+        static Optional<Json> try_parse(Scanner& scanner) noexcept;
 
         /**
          * @brief Serializes to compact JSON text (no insignificant whitespace).
@@ -966,7 +1063,7 @@ export namespace stdx::data::json {
         // Object iff every element is a two-element array whose first element
         // is a string. An empty list is an (empty) object.
         bool looks_like_object = true;
-        for (const Json& element: init) {
+        for (const Json& element : init) {
             if (!element.is_array() || element.size() != 2) {
                 looks_like_object = false;
                 break;
@@ -979,7 +1076,7 @@ export namespace stdx::data::json {
 
         if (looks_like_object) {
             Object obj;
-            for (const Json& element: init) {
+            for (const Json& element : init) {
                 const Array& pair = Ops::get<Array>(element._value);
                 obj.set(Ops::get<String>(pair[0]._value), pair[1]);
             }

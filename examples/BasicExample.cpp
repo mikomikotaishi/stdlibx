@@ -12,10 +12,10 @@ using stdx::io::IOException;
 using stdx::io::IOState;
 using stdx::io::OutputFileStream;
 using stdx::io::TextStyle;
-using stdx::linq::Query;
 using stdx::mem::Pointers;
 using stdx::mem::SharedPointer;
 using stdx::mem::UniquePointer;
+using stdx::ranges::Query;
 using stdx::thread::Thread;
 using stdx::util::ArgumentParser;
 using stdx::util::DefaultArguments;
@@ -132,7 +132,7 @@ int main(int argc, char* argv[]) {
         "Files in current directory (%s)%n:%s%n",
         dir,
         Query(files)
-            .select([](const DirectoryEntry& e) -> const Path& { return e.path(); })
+            .transform([](const DirectoryEntry& e) -> const Path& { return e.path(); })
             .to<Vector>()
     );
 

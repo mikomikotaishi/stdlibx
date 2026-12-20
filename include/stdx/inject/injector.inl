@@ -19,7 +19,9 @@ namespace reflect = stdx::meta::reflect;
 
 namespace stdx::inject {
     export class Configuration;
-    export template <typename T> class Provider;
+
+    export template <typename T>
+    class Provider;
 
     template <typename T>
     constexpr bool IsProviderValue = false;
@@ -242,7 +244,7 @@ namespace stdx::inject {
      */
     consteval Optional<Annotation> find_qualifier(const Parameter& parameter) {
         Optional<Annotation> found;
-        for (Annotation ann: parameter.annotations()) {
+        for (Annotation ann : parameter.annotations()) {
             if (reflect::annotations_of_with_type(reflect::remove_cv(ann.type()), ^^QualifierAnnotation).empty()) {
                 continue;
             }
@@ -268,7 +270,7 @@ namespace stdx::inject {
     template <typename T>
     consteval bool is_singleton_scoped() {
         bool found = false;
-        for (Annotation ann: Class<T>().annotations()) {
+        for (Annotation ann : Class<T>().annotations()) {
             if (reflect::annotations_of_with_type(reflect::remove_cv(ann.type()), ^^ScopeAnnotation).empty()) {
                 continue;
             }
@@ -293,13 +295,13 @@ namespace stdx::inject {
     template <typename T>
     [[nodiscard]]
     consteval Constructor find_inject_constructor() {
-        for (Constructor ctor: Class<T>().constructors()) {
+        for (Constructor ctor : Class<T>().constructors()) {
             if (!ctor.annotations_with_type<InjectAnnotation>().empty()) {
                 return ctor;
             }
         }
 
-        for (Constructor ctor: Class<T>().constructors()) {
+        for (Constructor ctor : Class<T>().constructors()) {
             if (ctor.is_default()) {
                 return ctor;
             }
@@ -346,7 +348,7 @@ namespace stdx::inject {
     Injector::Factory make_factory_for() {
         constexpr Info helper_specialized = [] consteval -> Info {
             Vector<Info> args = { ^^T };
-            for (Parameter p: Ctor.parameters()) {
+            for (Parameter p : Ctor.parameters()) {
                 args.push_back(p.type());
             }
             return reflect::substitute(^^ConstructorHelper, args);
@@ -359,7 +361,7 @@ namespace stdx::inject {
 
         Array<Optional<AnnotationKey>, N> annotations;
         usize i = 0;
-        template for (constexpr Parameter p: Ops::static_array(Ctor.parameters())) {
+        template for (constexpr Parameter p : Ops::static_array(Ctor.parameters())) {
             constexpr bool has_qualifier = find_qualifier(p).has_value();
             if constexpr (has_qualifier) {
                 // Rebuild the wrapper from its scalar Info: copying the wrapper

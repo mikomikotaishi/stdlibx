@@ -9,7 +9,7 @@ export namespace stdx::audio::sampled {
      * @enum SampleFormat
      * @brief Sample encoding for an interleaved (or planar) PCM frame.
      */
-    enum class SampleFormat: u8 {
+    enum class SampleFormat : u8 {
         FLOAT, ///< 32-bit float, interleaved (the canonical render format)
         FLOAT_PLANAR, ///< 32-bit float, one buffer per channel
         SHORT, ///< 16-bit signed integer, interleaved
@@ -29,7 +29,7 @@ export namespace stdx::audio::sampled {
             case SampleFormat::SHORT:
                 return 2;
         }
-        Ops::unreachable();
+        System::unreachable();
     }
 
     [[nodiscard]]
@@ -81,7 +81,7 @@ export namespace stdx::audio::sampled {
      * @brief Symbolic identifiers for individual channels in a multi-channel stream.
      * Bit positions match the WAV/WAVE_FORMAT_EXTENSIBLE channel mask.
      */
-    enum class ChannelPosition: u32 {
+    enum class ChannelPosition : u32 {
         FRONT_LEFT = 0x1,
         FRONT_RIGHT = 0x2,
         FRONT_CENTER = 0x4,

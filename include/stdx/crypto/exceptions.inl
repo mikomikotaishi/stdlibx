@@ -10,7 +10,7 @@ export namespace stdx::crypto {
      * @brief Base exception for all cryptography errors.
      * @extends Exception
      */
-    class CryptoException: public Exception {
+    class CryptoException : public Exception {
     private:
         String _msg; ///< Human-readable error message.
     public:
@@ -28,7 +28,7 @@ export namespace stdx::crypto {
      * @brief Thrown when the underlying cryptography library fails to initialize.
      * @extends CryptoException
      */
-    class CryptoInitializationException: public CryptoException {
+    class CryptoInitializationException : public CryptoException {
     public:
         using CryptoException::CryptoException;
     };
@@ -38,7 +38,7 @@ export namespace stdx::crypto {
      * @brief Thrown when a signing or verification operation fails.
      * @extends CryptoException
      */
-    class SignatureException: public CryptoException {
+    class SignatureException : public CryptoException {
     public:
         using CryptoException::CryptoException;
     };
@@ -48,7 +48,7 @@ export namespace stdx::crypto {
      * @brief Thrown when a requested algorithm is not supported.
      * @extends CryptoException
      */
-    class NoSuchAlgorithmException: public CryptoException {
+    class NoSuchAlgorithmException : public CryptoException {
     public:
         using CryptoException::CryptoException;
     };
@@ -58,7 +58,7 @@ export namespace stdx::crypto {
      * @brief Base exception for key-related errors.
      * @extends CryptoException
      */
-    class KeyException: public CryptoException {
+    class KeyException : public CryptoException {
     public:
         using CryptoException::CryptoException;
     };
@@ -68,7 +68,7 @@ export namespace stdx::crypto {
      * @brief Thrown when a key is structurally invalid (wrong length, wrong type, etc.).
      * @extends KeyException
      */
-    class InvalidKeyException: public KeyException {
+    class InvalidKeyException : public KeyException {
     public:
         using KeyException::KeyException;
     };
@@ -78,7 +78,7 @@ export namespace stdx::crypto {
      * @brief Thrown when key generation fails.
      * @extends KeyException
      */
-    class KeyGenerationException: public KeyException {
+    class KeyGenerationException : public KeyException {
     public:
         using KeyException::KeyException;
     };
@@ -88,7 +88,7 @@ export namespace stdx::crypto {
      * @brief Thrown when a hash computation fails.
      * @extends CryptoException
      */
-    class HashFailedException: public CryptoException {
+    class HashFailedException : public CryptoException {
     public:
         using CryptoException::CryptoException;
     };
@@ -98,7 +98,7 @@ export namespace stdx::crypto {
      * @brief Thrown when padding is missing or malformed during decryption.
      * @extends CryptoException
      */
-    class BadPaddingException: public CryptoException {
+    class BadPaddingException : public CryptoException {
     public:
         using CryptoException::CryptoException;
     };
@@ -108,7 +108,7 @@ export namespace stdx::crypto {
      * @brief Thrown when AEAD authentication tag verification fails.
      * @extends CryptoException
      */
-    class AEADBadTagException: public CryptoException {
+    class AEADBadTagException : public CryptoException {
     public:
         using CryptoException::CryptoException;
     };

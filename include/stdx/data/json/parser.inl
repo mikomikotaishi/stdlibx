@@ -1,5 +1,8 @@
 #pragma once
 
+using stdx::fs::Path;
+using stdx::io::Scanner;
+
 /**
  * @namespace stdx::data::json
  * @brief JSON parsing, construction, and serialization (ECMA-404 / RFC 8259).
@@ -103,7 +106,7 @@ namespace stdx::data::json {
                 default:
                     return parse_number();
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -113,7 +116,7 @@ namespace stdx::data::json {
          */
         THROWS(JsonParseException)
         void expect_literal(StringView word) {
-            for (const char expected: word) {
+            for (const char expected : word) {
                 if (at_end() || peek() != expected) {
                     fail(Ops::fmt("invalid literal, expected '{}'", word));
                 }
@@ -213,7 +216,7 @@ namespace stdx::data::json {
                 return Json(*number);
             }
             fail("invalid number");
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -478,10 +481,38 @@ namespace stdx::data::json {
         return JsonParser(text).parse_document();
     }
 
+    THROWS(IOException, JsonParseException)
+    inline Json Json::parse_file(const Path& path) {
+        return parse(StringView(stdx::data::read_file(path)));
+    }
+
+    THROWS(IOException, JsonParseException)
+    inline Json Json::parse(Scanner& scanner) {
+        return parse(StringView(stdx::data::read_scanner(scanner)));
+    }
+
     inline Optional<Json> Json::try_parse(StringView text) noexcept {
         try {
             return JsonParser(text).parse_document();
         } catch (const JsonParseException&) {
+            return nullopt;
+        }
+    }
+
+    inline Optional<Json> Json::try_parse_file(const Path& path) noexcept {
+        try {
+            return parse(StringView(stdx::data::read_file(path)));
+        } catch (const Exception&) {
+            // Either the read (IOException) or the parse (JsonParseException)
+            // failed; both collapse to nullopt here by design.
+            return nullopt;
+        }
+    }
+
+    inline Optional<Json> Json::try_parse(Scanner& scanner) noexcept {
+        try {
+            return parse(StringView(stdx::data::read_scanner(scanner)));
+        } catch (const Exception&) {
             return nullopt;
         }
     }

@@ -69,7 +69,7 @@ export namespace stdx::data::json {
         static String escape(StringView token) {
             String out;
             out.reserve(token.size());
-            for (const char c: token) {
+            for (const char c : token) {
                 if (c == '~') {
                     out += "~0";
                 } else if (c == '/') {
@@ -220,7 +220,7 @@ export namespace stdx::data::json {
         [[nodiscard]]
         String to_string() const {
             String out;
-            for (const String& token: _tokens) {
+            for (const String& token : _tokens) {
                 out += '/';
                 out += escape(token);
             }
@@ -261,7 +261,7 @@ namespace stdx::data::json {
             return nullopt; // leading zero is not a valid index
         }
         usize value = 0uz;
-        for (const char c: token) {
+        for (const char c : token) {
             if (c < '0' || c > '9') {
                 return nullopt;
             }
@@ -287,7 +287,7 @@ namespace stdx::data::json {
     [[nodiscard]]
     J* resolve_pointer(J* root, const JsonPointer& pointer) noexcept {
         J* current = root;
-        for (const String& token: pointer.tokens()) {
+        for (const String& token : pointer.tokens()) {
             if (current->is_object()) {
                 current = current->as_object().find(token);
                 if (current == nullptr) {
@@ -398,5 +398,5 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<JsonPointer>: public Formatter<JsonPointer> {};
+struct stdx::fmt::formatter<JsonPointer> : public Formatter<JsonPointer> {};
 

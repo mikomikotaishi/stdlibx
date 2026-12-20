@@ -47,4 +47,4 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<CsvDocument>: public Formatter<CsvDocument> {};
+struct stdx::fmt::formatter<CsvDocument> : public Formatter<CsvDocument> {};

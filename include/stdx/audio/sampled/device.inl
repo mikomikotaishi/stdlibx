@@ -9,7 +9,7 @@ export namespace stdx::audio::sampled {
      * @enum StreamDirection
      * @brief Direction of audio flow for a device or line.
      */
-    enum class StreamDirection: u8 {
+    enum class StreamDirection : u8 {
         OUTPUT, ///< Playback / render
         INPUT, ///< Capture / record
     };
@@ -18,7 +18,7 @@ export namespace stdx::audio::sampled {
      * @enum AudioBackend
      * @brief Backend identifier - which OS audio system a device comes from.
      */
-    enum class AudioBackend: u8 {
+    enum class AudioBackend : u8 {
         NONE, ///< No audio support; placeholder for error cases.
         ALSA, ///< Linux: Advanced Linux Sound Architecture
         WASAPI, ///< Windows: Windows Audio Session API

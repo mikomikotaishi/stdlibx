@@ -116,7 +116,7 @@ export namespace stdx::audio::midi {
      * @brief The MIDI-CI message category, carried as sub-ID#2 of the
      * Universal SysEx. The high nibble groups messages by purpose.
      */
-    enum class CiCategory: u8 {
+    enum class CiCategory : u8 {
         PROFILE_INQUIRY = 0x20,
         PROFILE_INQUIRY_REPLY = 0x21,
         PROPERTY_EXCHANGE_CAPABILITIES = 0x30,
@@ -140,7 +140,7 @@ export namespace stdx::audio::midi {
      * header back out. The raw bytes (via data()) are a complete SysEx ready to
      * hand to a Receiver - a UMP receiver's UmpEncoder turns them into SysEx7.
      */
-    class MidiCiMessage: public MidiMessage {
+    class MidiCiMessage : public MidiMessage {
     public:
         static constexpr u8 UNIVERSAL_SYSEX = 0x7E;
         static constexpr u8 SUB_ID1_MIDI_CI = 0x0D;
@@ -177,7 +177,7 @@ export namespace stdx::audio::midi {
             _bytes.push_back(ci_version);
             source.to_bytes(_bytes);
             destination.to_bytes(_bytes);
-            for (const u8 b: body) {
+            for (const u8 b : body) {
                 _bytes.push_back(b);
             }
             _bytes.push_back(0xF7);
@@ -351,7 +351,7 @@ export namespace stdx::audio::midi {
      * | 1     | output path instance id (1.2)                  |
      * | 1     | function block, replies only (1.2)             |
      */
-    class DiscoveryMessage final: public MidiCiMessage {
+    class DiscoveryMessage final : public MidiCiMessage {
         static constexpr usize BODY_1_1 = 16; ///< Body length without the 1.2 additions.
 
         static Vector<u8> build_body(
@@ -511,7 +511,7 @@ export namespace stdx::audio::midi {
      * Broadcast to tell every device to forget a MUID - typically one found
      * to be in use twice. The body is the target MUID.
      */
-    class InvalidateMuidMessage final: public MidiCiMessage {
+    class InvalidateMuidMessage final : public MidiCiMessage {
     public:
         InvalidateMuidMessage() = default;
 
@@ -569,7 +569,7 @@ export namespace stdx::audio::midi {
      * A 1.1 NAK has no body at all; it parses, with every field reading as
      * absent or zero.
      */
-    class AckNakMessage final: public MidiCiMessage {
+    class AckNakMessage final : public MidiCiMessage {
         static constexpr usize FIXED_BODY = 10; ///< Body length before the message text.
     public:
         AckNakMessage() = default;
@@ -602,11 +602,11 @@ export namespace stdx::audio::midi {
             body.push_back(static_cast<u8>(original));
             body.push_back(static_cast<u8>(status_code & 0x7F));
             body.push_back(static_cast<u8>(status_data & 0x7F));
-            for (const u8 b: details) {
+            for (const u8 b : details) {
                 body.push_back(static_cast<u8>(b & 0x7F));
             }
             push_u14(body, static_cast<u16>(text.size()));
-            for (const char c: text) {
+            for (const char c : text) {
                 const u8 b = static_cast<u8>(c);
                 if (b > 0x7F) {
                     throw InvalidMidiDataException("ACK/NAK text is not ASCII");
@@ -690,7 +690,7 @@ export namespace stdx::audio::midi {
         THROWS(InvalidMidiDataException)
         explicit constexpr ProfileId(Array<u8, 5> bytes):
             _bytes{bytes} {
-            for (const u8 b: bytes) {
+            for (const u8 b : bytes) {
                 if (b > 0x7F) {
                     throw InvalidMidiDataException("profile id byte is not 7-bit");
                 }
@@ -724,7 +724,7 @@ export namespace stdx::audio::midi {
      * Asks a device which MIDI-CI Profiles it supports on the channel, group
      * or function block named by the device id. The inquiry carries no body.
      */
-    class ProfileInquiryMessage final: public MidiCiMessage {
+    class ProfileInquiryMessage final : public MidiCiMessage {
     public:
         ProfileInquiryMessage() = default;
 
@@ -758,7 +758,7 @@ export namespace stdx::audio::midi {
      * disabled. Each list is a 14-bit count (LSB first) followed by that many
      * five-byte profile ids.
      */
-    class ProfileInquiryReplyMessage final: public MidiCiMessage {
+    class ProfileInquiryReplyMessage final : public MidiCiMessage {
         /**
          * @internal
          * @brief Read the profile list starting at @p offset in @p b.
@@ -781,7 +781,7 @@ export namespace stdx::audio::midi {
 
         static void write_list(Vector<u8>& body, Span<const ProfileId> list) {
             push_u14(body, static_cast<u16>(list.size()));
-            for (const ProfileId& id: list) {
+            for (const ProfileId& id : list) {
                 body.insert(body.end(), id.bytes().begin(), id.bytes().end());
             }
         }
@@ -858,7 +858,7 @@ export namespace stdx::audio::midi {
      * requests, then the Property Exchange major and minor version. A 1.1 body
      * has only the first.
      */
-    class PropertyExchangeCapabilitiesMessage final: public MidiCiMessage {
+    class PropertyExchangeCapabilitiesMessage final : public MidiCiMessage {
     public:
         PropertyExchangeCapabilitiesMessage() = default;
 

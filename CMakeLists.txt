@@ -6,12 +6,22 @@ set(CMAKE_CXX_STANDARD ${STDLIBX_CXX_STANDARD})
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_MODULE_STD ON)
 
-# clang-22 flakily segfaults in its module AST reader when several heavy
-# stdexec-coroutine consumer TUs (FlowExample/FlowTest/ExecTaskTest/ExecAsyncTest)
-# deserialize the stdx module BMI concurrently. It is a build-time concurrency bug,
-# not a source bug (each TU compiles fine alone). This depth-1 Ninja job pool is
-# assigned to those specific targets (see tests/ and examples/ CMakeLists) so at
-# most one compiles at a time; the rest of the build stays fully parallel.
+# Both compilers flakily miscompile when several heavy consumer TUs deserialize
+# the stdx module BMI concurrently - a build-time concurrency bug in the module
+# reader, not a source bug (each TU compiles fine alone):
+#
+#   - clang-22 segfaults in its module AST reader on the stdexec-coroutine
+#     consumer TUs (FlowExample/FlowTest/ExecTaskTest/ExecAsyncTest).
+#   - GCC 16 intermittently reports a spurious "conflicting type for imported
+#     declaration" (e.g. std::iter_move) while loading :main concurrently with
+#     the two partitions whose global module fragment textually includes a C++
+#     library header - math.gmp.cppm (<gmpxx.h>) and stdx.gsl.cppm (<gsl/gsl>).
+#     The same config builds cleanly when those two do not race the rest.
+#
+# This depth-1 Ninja job pool is assigned to those specific targets (see tests/
+# and examples/ CMakeLists) and, per-source, to the two module partitions above
+# (see src/stdx/CMakeLists.txt), so at most one of the serialized TUs compiles at
+# a time; the rest of the build stays fully parallel.
 set_property(GLOBAL PROPERTY JOB_POOLS stdexec_serial=1)
 
 if(CMAKE_VERSION VERSION_LESS_EQUAL "3.31.7")
@@ -625,7 +635,7 @@ option(STDLIBX_IMPLICIT_USING_CORE "Make the stdx::core::* namespace implicitly 
 option(STDLIBX_IMPLICIT_USING_LITERALS "Make the stdx::literals::* namespace implicitly imported at module import" ON)
 option(STDLIBX_COMPILE_EXPERIMENTAL_HEADERS "Enable experimental standard library headers" OFF)
 option(STDLIBX_EXTENSIONS_COMPILE_ARCH_LIBRARY "Enable architecture intrinsics header modules in stdx::arch::*" ON)
-option(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY "Enable libsodium modules in stdx::crypto::*" ON)
+option(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY "Enable OpenSSL (libcrypto) modules in stdx::crypto::*" ON)
 option(STDLIBX_EXTENSIONS_COMPILE_MICROSOFT_GUIDELINES_SUPPORT_LIBRARY "Enable Microsoft Guidelines Support Library modules in stdx::core::gsl::*" ON)
 option(STDLIBX_EXTENSIONS_COMPILE_NVIDIA_STDEXEC_LIBRARY "Enable Nvidia stdexec Library modules in stdx::exec::*" ON)
 option(STDLIBX_EXTENSIONS_COMPILE_LUA_LIBRARY "Enable compiler header modules in stdx::lua::*" ON)
@@ -634,6 +644,11 @@ option(STDLIBX_EXTENSIONS_COMPILE_SQL_LIBRARY "Enable SQL ODBC wrapper modules i
 option(STDLIBX_EXTENSIONS_COMPILE_ZIP_LIBRARY "Enable ZIP (zlib) wrapper modules in stdx::zip::*" ON)
 option(STDLIBX_BUILD_EXAMPLES "Build the examples for stdlibx" ON)
 option(STDLIBX_BUILD_TESTS "Build the tests for stdlibx" ON)
+# Online tests reach the public internet (real DNS, TCP, TLS), so they are off
+# by default and never run in CI: they would fail in a sandboxed runner and
+# flake on remote servers. Turn on explicitly to exercise the live network path
+# (-DSTDLIBX_BUILD_ONLINE_TESTS=ON).
+option(STDLIBX_BUILD_ONLINE_TESTS "Build and register tests that require internet access" OFF)
 option(STDLIBX_USE_HARDENED_LIBRARY "Use the hardened standard library" ON)
 
 set(STDLIBX_HARDENED_LIBRARY_MODE "extensive" CACHE STRING "Standard library hardening level (fast, extensive, debug)")
@@ -753,8 +768,8 @@ if(STDLIBX_EXTENSIONS_COMPILE_ARCH_LIBRARY)
     target_compile_definitions(stdlibx INTERFACE STDLIBX_EXTENSIONS_COMPILE_ARCH_LIBRARY)
 endif()
 
-if(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY)
-    target_compile_definitions(stdlibx INTERFACE STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY)
+if(STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY)
+    target_compile_definitions(stdlibx INTERFACE STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY)
 endif()
 
 if(STDLIBX_EXTENSIONS_COMPILE_LUA_LIBRARY)

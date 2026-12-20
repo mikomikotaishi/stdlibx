@@ -21,7 +21,7 @@ export namespace stdx::time::chrono {
          * @enum Era
          * @brief Minguo (Republic of China) calendar era.
          */
-        enum class Era: i32 {
+        enum class Era : i32 {
             BEFORE_ROC = 0, ///< Before Republic of China (proleptic years <= 0)
             ROC = 1, ///< Republic of China (proleptic years >= 1)
         };
@@ -226,7 +226,7 @@ export namespace stdx::time::chrono {
          * @return Today's date in this chronology.
          */
         [[nodiscard]]
-        static ChronoLocalDate<MinguoChronology> date_now() noexcept;
+        static ChronoLocalDate<MinguoChronology> today() noexcept;
     };
 
     using MinguoDate = ChronoLocalDate<MinguoChronology>;
@@ -249,10 +249,10 @@ export namespace stdx::time::chrono {
     }
 
     constexpr MinguoDate MinguoChronology::date_epoch_day(i64 e) noexcept {
-        return MinguoDate::of_epoch_day(e);
+        return MinguoDate::from_epoch_day(e);
     }
 
-    inline MinguoDate MinguoChronology::date_now() noexcept {
+    inline MinguoDate MinguoChronology::today() noexcept {
         return MinguoDate::now();
     }
 }

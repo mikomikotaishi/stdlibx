@@ -106,7 +106,7 @@ namespace stdx::audio::midi {
      * the endpoint's protocol, on the group its first receiving function
      * block starts at.
      */
-    class AlsaUmpReceiver final: public Receiver {
+    class AlsaUmpReceiver final : public Receiver {
     private:
         linux::alsa::SoundUmp* _out;
         UmpEncoder _encoder; ///< Stateful under MIDI 2.0; guarded by _send_mutex.
@@ -127,7 +127,7 @@ namespace stdx::audio::midi {
             }
             Vector<u32> words;
             words.reserve(packets.size() * 4);
-            for (const UniversalMidiPacket& packet: packets) {
+            for (const UniversalMidiPacket& packet : packets) {
                 for (u8 i = 0; i < packet.word_count(); ++i) {
                     words.push_back(packet.word(i));
                 }
@@ -155,7 +155,7 @@ namespace stdx::audio::midi {
      * classes, multi-packet SysEx arrives whole, and a packet split across two
      * reads is not lost.
      */
-    class AlsaUmpTransmitter final: public Transmitter {
+    class AlsaUmpTransmitter final : public Transmitter {
     private:
         linux::alsa::SoundUmp* _in;
         Atomic<Receiver*> _rx = nullptr;
@@ -255,7 +255,7 @@ namespace stdx::audio::midi {
      * snd_ump_t on open() and tears it down on close().
      * @extends MidiDevice
      */
-    class AlsaUmpDevice final: public MidiDevice {
+    class AlsaUmpDevice final : public MidiDevice {
         MidiDeviceInfo _dev_info;
         linux::alsa::SoundUmp* _in = nullptr;
         linux::alsa::SoundUmp* _out = nullptr;

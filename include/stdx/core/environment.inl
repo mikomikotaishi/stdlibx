@@ -81,7 +81,7 @@ namespace stdx::core::arguments {
                 for (i32 i = 0; i < wide_argc; ++i) {
                     table.owned.push_back(text::utf16_to_utf8(wide_argv[i]));
                 }
-                for (const String& argument: table.owned) {
+                for (const String& argument : table.owned) {
                     table.views.emplace_back(argument);
                 }
             }
@@ -137,7 +137,7 @@ export namespace stdx::core {
          * @enum OperatingSystem
          * @brief An operating system which is reported by Environment.
          */
-        enum class OperatingSystem: u8 {
+        enum class OperatingSystem : u8 {
             UNKNOWN = 0, ///< An unknown or undetectable OS.
             UNIX, ///< Any Unix-like operating system (Linux, BSDs, macOS, etc.).
             WINDOWS, ///< Microsoft Windows.
@@ -150,7 +150,7 @@ export namespace stdx::core {
          * @enum Compiler
          * @brief A compielr which is reported by Environment.
          */
-        enum class Compiler: u8 {
+        enum class Compiler : u8 {
             UNKNOWN = 0, ///< An unknown or undetectable compiler.
             GCC, ///< GNU Compiler Collection.
             CLANG, ///< LLVM/Clang.
@@ -510,7 +510,7 @@ namespace stdx::fmt {
 
     template <>
     struct Formatter<Environment::Compiler> {
-        enum class Mode: u8 {
+        enum class Mode : u8 {
             SHORT,
             VERBOSE,
             DEBUG,
@@ -592,10 +592,10 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<Environment::OperatingSystem>: public Formatter<Environment::OperatingSystem> {};
+struct stdx::fmt::formatter<Environment::OperatingSystem> : public Formatter<Environment::OperatingSystem> {};
 
 template <>
-struct stdx::fmt::formatter<Environment::Compiler>: public Formatter<Environment::Compiler> {};
+struct stdx::fmt::formatter<Environment::Compiler> : public Formatter<Environment::Compiler> {};
 
 template <>
-struct stdx::fmt::formatter<Environment::SystemInfo>: public Formatter<Environment::SystemInfo> {};
+struct stdx::fmt::formatter<Environment::SystemInfo> : public Formatter<Environment::SystemInfo> {};

@@ -23,7 +23,7 @@ namespace stdx::audio::midi {
      * sequencer worker uses it to look up the connected sink.
      * @extends Transmitter
      */
-    class SoftSequencerTransmitter final: public Transmitter {
+    class SoftSequencerTransmitter final : public Transmitter {
     private:
         Atomic<Receiver*> _rx = nullptr;
     public:
@@ -48,7 +48,7 @@ namespace stdx::audio::midi {
      * math treats them as PPQ (TODO: real SMPTE support).
      * @extends Sequencer
      */
-    class SoftSequencer final: public Sequencer {
+    class SoftSequencer final : public Sequencer {
     private:
         MidiDeviceInfo _dev_info;
         UniquePointer<Sequence> _seq;
@@ -64,7 +64,7 @@ namespace stdx::audio::midi {
         Atomic<i32> _loop_count = 0;
 
         void play_loop() noexcept {
-            if (!_seq) {
+            if (_seq == nullptr) {
                 _running.store(false);
                 return;
             }
@@ -258,7 +258,7 @@ namespace stdx::audio::midi {
         // Sequencer
         THROWS(InvalidMidiDataException)
         void set_sequence(UniquePointer<Sequence> s) override {
-            if (!s) {
+            if (s == nullptr) {
                 throw InvalidMidiDataException("null sequence");
             }
             // Hot-swap mid-playback isn't supported here - the worker thread
@@ -278,7 +278,7 @@ namespace stdx::audio::midi {
 
         THROWS(MidiException)
         void start() override {
-            if (!_seq) {
+            if (_seq == nullptr) {
                 throw MidiException("no sequence loaded");
             }
             if (_running.exchange(true)) {

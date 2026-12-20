@@ -15,7 +15,7 @@ export namespace stdx::net {
      * 
      * The UnknownHostException class is used to represent an exception that occurs when a host cannot be resolved.
      */
-    class UnknownHostException: public IOException {
+    class UnknownHostException : public IOException {
     public:
         using IOException::IOException;
     };
@@ -27,7 +27,7 @@ export namespace stdx::net {
      * 
      * The UnknownServiceException class is used to represent an exception that occurs when a service cannot be resolved.
      */
-    class UnknownServiceException: public IOException {
+    class UnknownServiceException : public IOException {
     public:
         using IOException::IOException;
     };
@@ -39,7 +39,7 @@ export namespace stdx::net {
      * 
      * The ProtocolException class is used to represent an exception that occurs when a protocol error happens.
      */
-    class ProtocolException: public IOException {
+    class ProtocolException : public IOException {
     public:
         using IOException::IOException;
     };

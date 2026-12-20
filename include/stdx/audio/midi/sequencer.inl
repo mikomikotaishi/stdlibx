@@ -15,7 +15,7 @@ export namespace stdx::audio::midi {
      * events from the loaded Sequence to whatever Receiver is connected
      * (typically a Synthesizer's receiver).
      */
-    class Sequencer: public MidiDevice {
+    class Sequencer : public MidiDevice {
     public:
         ~Sequencer() override = default;
 

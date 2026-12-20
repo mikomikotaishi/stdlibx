@@ -174,24 +174,6 @@ export namespace stdx::core {
             return std::declval<T>();
         }
 
-        #ifdef __cpp_lib_unreachable
-        [[noreturn]]
-        static void unreachable() noexcept {
-            std::unreachable();
-        }
-        #endif
-
-        #ifdef __cpp_lib_observable_checkpoint
-        static void observable_checkpoint() noexcept {
-            std::observable_checkpoint();
-        }
-        #endif
-
-        [[nodiscard]]
-        static constexpr bool is_constant_evaluated() noexcept {
-            return std::is_constant_evaluated();;
-        }
-
         template <typename F, typename... Args>
         static constexpr decltype(auto) bind(F&& f, Args&&... args) {
             return std::bind(forward<F>(f), forward<Args>(args)...);
@@ -484,21 +466,6 @@ export namespace stdx::core {
         static WideString vfmt(const Locale& loc, WideStringView fmt, WideFormatArgs args) {
             return std::vformat(loc, fmt, args);
         }
-
-        #ifdef __cpp_lib_debugging
-        static void breakpoint() noexcept {
-            std::breakpoint();
-        }
-
-        static void breakpoint_if_debugging() noexcept {
-            std::breakpoint_if_debugging();
-        }
-
-        [[nodiscard]]
-        static bool is_debugger_present() noexcept {
-            return std::is_debugger_present();
-        }
-        #endif
 
         static NoopCoroutineHandle noop_coroutine() noexcept {
             return std::noop_coroutine();

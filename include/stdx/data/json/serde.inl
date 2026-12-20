@@ -97,7 +97,7 @@ namespace stdx::data::json {
     [[nodiscard]]
     Json enum_to_json(E value) {
         Json result;
-        template for (constexpr Enumerator e: Ops::static_array(Enum<E>().enumerators())) {
+        template for (constexpr Enumerator e : Ops::static_array(Enum<E>().enumerators())) {
             constexpr StringView name = e.name().value();
             if (value == [:e.value():]) {
                 result = Json(String(name));
@@ -115,7 +115,7 @@ namespace stdx::data::json {
         if (!name.has_value()) {
             throw JsonTypeException("expected a string for an enum value");
         }
-        template for (constexpr Enumerator e: Ops::static_array(Enum<E>().enumerators())) {
+        template for (constexpr Enumerator e : Ops::static_array(Enum<E>().enumerators())) {
             constexpr StringView enumerator_name = e.name().value();
             if (*name == enumerator_name) {
                 return [:e.value():];
@@ -142,7 +142,7 @@ namespace stdx::data::json {
     template <bool Forced, typename T>
     void write_fields(const T& value, JsonObject& object) {
         constexpr AccessContext ctx = fields_access<T, Forced>();
-        template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+        template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
             if constexpr (!is_excluded<DataFormat::JSON, field>()) {
                 if constexpr (is_flattened<DataFormat::JSON, field>()) {
                     write_fields<Forced>(value.[:field.value():], object);
@@ -163,7 +163,7 @@ namespace stdx::data::json {
     [[=Throws<JsonTypeException>]]
     void read_fields(const JsonObject& object, T& result) {
         constexpr AccessContext ctx = fields_access<T, Forced>();
-        template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+        template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
             if constexpr (!is_excluded<DataFormat::JSON, field>()) {
                 if constexpr (is_flattened<DataFormat::JSON, field>()) {
                     read_fields<Forced>(object, result.[:field.value():]);
@@ -200,7 +200,7 @@ namespace stdx::data::json {
         } else if constexpr (SerdeSequence<T>) {
             Json::Array array;
             array.reserve(value.size());
-            for (const auto& element: value) {
+            for (const auto& element : value) {
                 array.push_back(serialize_value<Forced>(element));
             }
             return Json(Ops::move(array));
@@ -245,7 +245,7 @@ namespace stdx::data::json {
             T out;
             const Json::Array& array = json.as_array();
             out.reserve(array.size());
-            for (const Json& element: array) {
+            for (const Json& element : array) {
                 out.push_back(deserialize_value<Element, Forced>(element));
             }
             return out;

@@ -333,7 +333,7 @@ export namespace stdx {
         using Function = std::function<Sig>;
 
         template <typename T>
-        struct Hash: std::hash<T> {};
+        struct Hash : std::hash<T> {};
 
         template <typename T = void>
         using EqualTo = std::equal_to<T>;

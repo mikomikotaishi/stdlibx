@@ -72,7 +72,7 @@ export namespace stdx::time::chrono {
          * @enum Era
          * @brief Julian calendar era (BC / AD).
          */
-        enum class Era: i32 {
+        enum class Era : i32 {
             BC = 0, ///< Before Christ (proleptic years <= 0)
             AD = 1, ///< Anno Domini (proleptic years >= 1)
         };
@@ -278,7 +278,7 @@ export namespace stdx::time::chrono {
          * @return Today's date in this chronology.
          */
         [[nodiscard]]
-        static ChronoLocalDate<JulianChronology> date_now() noexcept;
+        static ChronoLocalDate<JulianChronology> today() noexcept;
     };
 
     using JulianDate = ChronoLocalDate<JulianChronology>;
@@ -301,10 +301,10 @@ export namespace stdx::time::chrono {
     }
 
     constexpr JulianDate JulianChronology::date_epoch_day(i64 e) noexcept {
-        return JulianDate::of_epoch_day(e);
+        return JulianDate::from_epoch_day(e);
     }
 
-    inline JulianDate JulianChronology::date_now() noexcept {
+    inline JulianDate JulianChronology::today() noexcept {
         return JulianDate::now();
     }
 }

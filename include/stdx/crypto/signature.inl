@@ -3,7 +3,7 @@
 using stdx::collections::Vector;
 using stdx::io::ByteBuffer;
 
-#ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY
+#ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY
 /**
  * @namespace stdx::crypto
  * @brief Cryptography operations: hashing, signing, and symmetric encryption.
@@ -27,6 +27,11 @@ export namespace stdx::crypto {
      * sig.update(message);
      * bool ok = sig.verify(signature);
      * @endcode
+     *
+     * @note Ed25519 is a one-shot (PureEdDSA) scheme: OpenSSL signs and verifies
+     * the complete message in a single call, so {@code update()} accumulates the
+     * message in a buffer that {@code sign()}/{@code verify()} consume whole,
+     * rather than feeding a streaming context.
      */
     class Signature {
     public:
@@ -34,7 +39,7 @@ export namespace stdx::crypto {
          * @enum Algorithm
          * @brief Compile-time-safe selector for {@code Signature} algorithms.
          */
-        enum class Algorithm: u8 {
+        enum class Algorithm : u8 {
             ED25519, ///< Edwards-curve Digital Signature Algorithm on Curve25519.
         };
     private:
@@ -127,8 +132,6 @@ export namespace stdx::crypto {
         [[nodiscard]]
         THROWS(NoSuchAlgorithmException, InvalidKeyException, SignatureException)
         ByteBuffer sign() {
-            ensure_sodium_initialized();
-
             if (_algorithm != Algorithm::ED25519) {
                 throw NoSuchAlgorithmException("Unsupported signature algorithm");
             }
@@ -136,20 +139,39 @@ export namespace stdx::crypto {
                 throw InvalidKeyException("Signature object is not initialized for signing");
             }
 
-            ByteBuffer signature(crypto_sign_BYTES, 0);
-            unsigned long long signature_length = 0; // must be unsigned long long (cannot be u64) due to libsodium API
-            const i32 rc = crypto_sign_detached(
-                signature.data(),
-                &signature_length,
-                _message_buffer.data(),
-                static_cast<u64>(_message_buffer.size()),
-                _signing_key.encoded().data()
-            );
-            _message_buffer.clear();
-            if (rc != 0) {
-                throw SignatureException("Failed to generate signature");
+            const Span<const u8> seed = _signing_key.encoded();
+            EVP_PKEY* pkey = EVP_PKEY_new_raw_private_key(EVP_PKEY_ED25519, nullptr, seed.data(), seed.size());
+            if (pkey == nullptr) {
+                _message_buffer.clear();
+                throw SignatureException(openssl_error("Failed to load Ed25519 private key"));
             }
-            signature.resize(static_cast<usize>(signature_length));
+
+            EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+            if (ctx == nullptr) {
+                EVP_PKEY_free(pkey);
+                _message_buffer.clear();
+                throw SignatureException(openssl_error("EVP_MD_CTX_new failed"));
+            }
+
+            ByteBuffer signature(ED25519_SIGNATURE_BYTES, 0);
+            usize sig_len = signature.size();
+
+            // Ed25519 takes a null EVP_MD: the hash is part of the scheme, not a
+            // caller choice. EVP_DigestSign (one-shot) signs the whole message.
+            const bool ok = EVP_DigestSignInit(ctx, nullptr, nullptr, nullptr, pkey) == 1 &&
+                EVP_DigestSign(
+                    ctx, signature.data(), &sig_len, _message_buffer.data(), _message_buffer.size()
+                ) == 1;
+
+            const String message = ok ? ""s : openssl_error("Failed to generate signature");
+            EVP_MD_CTX_free(ctx);
+            EVP_PKEY_free(pkey);
+            _message_buffer.clear();
+
+            if (ok) {
+                throw SignatureException(message);
+            }
+            signature.resize(sig_len);
             return signature;
         }
 
@@ -159,12 +181,11 @@ export namespace stdx::crypto {
          * @return {@code true} if the signature is valid, {@code false} otherwise.
          * @throws NoSuchAlgorithmException if the algorithm is not supported.
          * @throws InvalidKeyException if {@code init_verify()} was not called, or the signature length is wrong.
+         * @throws SignatureException if the verification operation cannot be set up.
          */
         [[nodiscard]]
-        THROWS(NoSuchAlgorithmException, InvalidKeyException)
+        THROWS(NoSuchAlgorithmException, InvalidKeyException, SignatureException)
         bool verify(Span<const u8> signature) {
-            ensure_sodium_initialized();
-
             if (_algorithm != Algorithm::ED25519) {
                 throw NoSuchAlgorithmException("Unsupported signature algorithm");
             }
@@ -175,14 +196,41 @@ export namespace stdx::crypto {
                 throw InvalidKeyException("Invalid Ed25519 signature length");
             }
 
-            const bool ok = crypto_sign_verify_detached(
-                signature.data(),
-                _message_buffer.data(),
-                static_cast<u64>(_message_buffer.size()),
-                _verification_key.encoded().data()
-            ) == 0;
+            const Span<const u8> pub = _verification_key.encoded();
+            EVP_PKEY* pkey = EVP_PKEY_new_raw_public_key(
+                EVP_PKEY_ED25519, nullptr, pub.data(), pub.size());
+            if (pkey == nullptr) {
+                _message_buffer.clear();
+                throw SignatureException(openssl_error("Failed to load Ed25519 public key"));
+            }
+
+            EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+            if (ctx == nullptr) {
+                EVP_PKEY_free(pkey);
+                _message_buffer.clear();
+                throw SignatureException(openssl_error("EVP_MD_CTX_new failed"));
+            }
+
+            // EVP_DigestVerify returns 1 for a good signature, 0 for a bad one,
+            // and <0 for an operational error. Only the <0 case is exceptional;
+            // a 0 is a legitimate "signature did not match".
+            i32 rc = -1;
+            if (EVP_DigestVerifyInit(ctx, nullptr, nullptr, nullptr, pkey) == 1) {
+                rc = EVP_DigestVerify(
+                    ctx, signature.data(), signature.size(), _message_buffer.data(), _message_buffer.size()
+                );
+            }
+
+            const bool setup_failed = rc < 0;
+            const String message = setup_failed ? openssl_error("Signature verification failed") : ""s;
+            EVP_MD_CTX_free(ctx);
+            EVP_PKEY_free(pkey);
             _message_buffer.clear();
-            return ok;
+
+            if (setup_failed) {
+                throw SignatureException(message);
+            }
+            return rc == 1;
         }
     };
 }

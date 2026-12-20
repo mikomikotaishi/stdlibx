@@ -250,7 +250,7 @@ export namespace stdx::core {
          */
         [[nodiscard]]
         constexpr bool is_nil() const noexcept {
-            for (byte value: _data) {
+            for (byte value : _data) {
                 if (value != byte{0}) {
                     return false;
                 }
@@ -296,7 +296,7 @@ namespace stdx {
             [[nodiscard]]
             usize operator()(const Uuid& uuid) const noexcept {
                 usize h = 0;
-                for (byte value: uuid.bytes()) {
+                for (byte value : uuid.bytes()) {
                     h ^= Hash<u8>()(Byte::to_integer<u8>(value)) + 0x9E3779B9 + (h << 6) + (h >> 2);
                 }
                 return h;
@@ -319,7 +319,7 @@ namespace stdx {
 }
 
 template <>
-struct stdx::core::hash<Uuid>: public Hash<Uuid> {};
+struct stdx::core::hash<Uuid> : public Hash<Uuid> {};
 
 template <>
-struct stdx::fmt::formatter<Uuid>: public Formatter<Uuid> {};
+struct stdx::fmt::formatter<Uuid> : public Formatter<Uuid> {};

@@ -1,6 +1,6 @@
 import stdx;
 
-#ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY
+#ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY
 using stdx::collections::Vector;
 using stdx::crypto::AEADBadTagException;
 using stdx::crypto::Cipher;
@@ -134,7 +134,7 @@ void test_signature() {
     KeyPair pair = kpg.generate_key_pair();
 
     expect_eq(pair.public_key.encoded().size(), 32uz, "Ed25519 public key is 32 bytes");
-    expect_eq(pair.private_key.encoded().size(), 64uz, "Ed25519 private key is 64 bytes");
+    expect_eq(pair.private_key.encoded().size(), 32uz, "Ed25519 private key is the 32-byte seed");
     expect_eq(pair.public_key.algorithm(), "Ed25519", "the public key reports its algorithm");
 
     static constexpr StringView MESSAGE = "the quick brown fox";
@@ -162,21 +162,21 @@ void test_signature() {
 }
 
 /**
- * @brief Tests for the Cipher class, which provides authenticated encryption and decryption using the SecretBox construction.
+ * @brief Tests for the Cipher class, which provides authenticated encryption and decryption using AES-256-GCM.
  */
 void test_cipher() {
-    KeyGenerator kg = KeyGenerator::instance(KeyGenerator::Algorithm::SECRETBOX);
+    KeyGenerator kg = KeyGenerator::instance(KeyGenerator::Algorithm::AES_256_GCM);
     SecretKey key = kg.generate_key();
-    expect_eq(key.encoded().size(), 32uz, "a SecretBox key is 32 bytes");
+    expect_eq(key.encoded().size(), 32uz, "an AES-256-GCM key is 32 bytes");
 
     static constexpr StringView PLAINTEXT = "attack at dawn";
 
-    Cipher cipher = Cipher::instance("SecretBox");
+    Cipher cipher = Cipher::instance("AES/GCM/NoPadding");
     cipher.init(CipherMode::ENCRYPT_MODE, key);
     ByteBuffer ciphertext = cipher.do_final(span_of(PLAINTEXT));
-    expect_eq(ciphertext.size(), 24uz + 16uz + PLAINTEXT.size(), "ciphertext is nonce + MAC + plaintext");
+    expect_eq(ciphertext.size(), 12uz + 16uz + PLAINTEXT.size(), "ciphertext is nonce + tag + plaintext");
 
-    Cipher decipher = Cipher::instance("SecretBox");
+    Cipher decipher = Cipher::instance("AES/GCM/NoPadding");
     decipher.init(CipherMode::DECRYPT_MODE, key);
     ByteBuffer recovered = decipher.do_final(bytes_of(ciphertext));
     expect_eq(to_hex(bytes_of(recovered)), to_hex(span_of(PLAINTEXT)), "decryption recovers the plaintext");
@@ -186,14 +186,14 @@ void test_cipher() {
     expect(to_hex(bytes_of(ciphertext)) != to_hex(bytes_of(ciphertext2)), "each encryption uses a fresh nonce");
 
     SecretKey other = kg.generate_key();
-    Cipher wrong = Cipher::instance("SecretBox");
+    Cipher wrong = Cipher::instance("AES/GCM/NoPadding");
     wrong.init(CipherMode::DECRYPT_MODE, other);
     expect_throws<AEADBadTagException>(
         [&] -> void { static_cast<void>(wrong.do_final(bytes_of(ciphertext))); },
         "decrypting with the wrong key fails the tag check"
     );
 
-    Cipher uninitialized = Cipher::instance("SecretBox");
+    Cipher uninitialized = Cipher::instance("AES/GCM/NoPadding");
     expect_throws<IllegalStateException>(
         [&] -> void { static_cast<void>(uninitialized.do_final(span_of(PLAINTEXT))); }, "do_final() before init() throws"
     );
@@ -212,9 +212,9 @@ void test_cipher() {
  */
 void test_keys() {
     static constexpr Array<u8, 4> RAW = {0xDE, 0xAD, 0xBE, 0xEF};
-    SecretKey key("SecretBox", Span<const u8>(RAW.data(), RAW.size()));
+    SecretKey key("AES-256-GCM", Span<const u8>(RAW.data(), RAW.size()));
 
-    expect_eq(key.algorithm(), "SecretBox", "the key reports its algorithm");
+    expect_eq(key.algorithm(), "AES-256-GCM", "the key reports its algorithm");
     expect_eq(key.format(), "RAW", "the key format is RAW");
     expect_eq(key.encoded().size(), 4uz, "the key encodes its bytes");
     expect(!key.empty(), "a populated key is not empty");
@@ -226,7 +226,7 @@ void test_keys() {
  *
  * Fixed-size byte outputs (digests, CSPRNG bytes) reinterpreted
  * as arbitrary-precision integers. The crypto primitives themselves
- * stay on libsodium's constant-time paths.
+ * stay on OpenSSL's constant-time paths.
  */
 void test_bigint_integration() {
     ByteBuffer digest = MessageDigest::digest(MessageDigestAlgorithm::SHA_256, span_of("abc"));
@@ -252,7 +252,7 @@ void test_bigint_integration() {
 #endif
 
 int main(int argc, char* argv[]) {
-    #ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY
+    #ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY
     return run(argc, argv, {
         {"Crypto.secure_random", test_secure_random},
         {"Crypto.message_digest", test_message_digest},
@@ -262,7 +262,7 @@ int main(int argc, char* argv[]) {
         {"Crypto.bigint_integration", test_bigint_integration},
     });
     #else
-    System::out.println("[test] Test disabled (enable with STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY).");
+    System::out.println("[test] Test disabled (enable with STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY).");
     return System::EXIT_SUCCESS;
     #endif
 }

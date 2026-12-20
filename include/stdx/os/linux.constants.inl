@@ -1004,19 +1004,19 @@ export namespace stdx::os::linux {
          * <sys/capability.h> constants
          */
 
-        enum class CapabilityFlag: u8 {
+        enum class CapabilityFlag : u8 {
             EFFECTIVE = 0, ///< Specifies the effective flag
             PERMITTED = 1, ///< Specifies the permitted flag
             INHERITABLE = 2 ///< Specifies the inheritable flag
         };
 
-        enum class CapabilityIABVector: u8 {
+        enum class CapabilityIABVector : u8 {
             INH = 2,
             AMB = 3,
             BOUND = 4
         };
 
-        enum class CapFlagValue: u8 {
+        enum class CapFlagValue : u8 {
             CLEAR = 0, ///< The flag is cleared/disabled
             SET = 1 ///< The flag is set/enabled
         };
@@ -1025,7 +1025,7 @@ export namespace stdx::os::linux {
          * <sys/epoll.h> constants
          */
 
-        enum class EpollEvents: u32 {
+        enum class EpollEvents : u32 {
             IN = 0x001,
             PRI = 0x002,
             OUT = 0x004,
@@ -1043,7 +1043,7 @@ export namespace stdx::os::linux {
             EDGE_TRIGGERED = 1u << 31
         };
 
-        enum class EpollControl: i32 {
+        enum class EpollControl : i32 {
             ADD = 1, ///< Register a descriptor the instance does not hold yet.
             DEL = 2, ///< Drop a registered descriptor.
             MOD = 3 ///< Replace a registered descriptor's interest mask.

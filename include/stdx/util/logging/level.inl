@@ -11,7 +11,7 @@ export namespace stdx::util::logging {
      * @enum SourceLocationFormat
      * @brief Controls the source-location fields written by log sinks.
      */
-    enum class SourceLocationFormat: u8 {
+    enum class SourceLocationFormat : u8 {
         NONE, ///< No source location information.
         FILE_LINE, ///< File name and line number only.
         FILE_LINE_FUNCTION, ///< File name, line number, and function name.
@@ -24,7 +24,7 @@ export namespace stdx::util::logging {
      * 
      * The Level enumeration defines the logger message level.
      */
-    enum class Level: u8 {
+    enum class Level : u8 {
         TRACE, ///< A diagnostic tracing message type
         DEBUG, ///< A debug message type
         INFO, ///< An info message type
@@ -135,4 +135,4 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<Level>: public Formatter<Level> {};
+struct stdx::fmt::formatter<Level> : public Formatter<Level> {};

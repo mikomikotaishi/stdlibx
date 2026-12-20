@@ -82,7 +82,7 @@ export namespace stdx::audio::midi {
          */
         [[nodiscard]]
         const Instrument* find(const Patch& patch) const noexcept {
-            for (const UniquePointer<Instrument>& i: _instruments) {
+            for (const UniquePointer<Instrument>& i : _instruments) {
                 if (i->patch() == patch) {
                     return i.get();
                 }

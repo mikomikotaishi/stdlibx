@@ -3,16 +3,15 @@
 using stdx::collections::Vector;
 using stdx::fs::Path;
 using stdx::ranges::RangeValue;
-using stdx::sys::Signal;
 using stdx::thread::Thread;
 
 using namespace stdx::os;
 
 /**
- * @namespace stdx::sys
- * @brief Standard library system operations.
+ * @namespace stdx::process
+ * @brief Standard library process managing operations.
  */
-namespace stdx::sys {
+namespace stdx::process {
     #ifdef _WIN32
     /**
      * @brief A process-wide job object configured to kill its members when its
@@ -50,10 +49,10 @@ namespace stdx::sys {
 
 
 /**
- * @namespace stdx::sys
- * @brief Standard library system operations.
+ * @namespace stdx::process
+ * @brief Standard library process managing operations.
  */
-export namespace stdx::sys {
+export namespace stdx::process {
     /**
      * @class Builder
      * @brief Builder for configuring and spawning a child process.
@@ -93,7 +92,7 @@ export namespace stdx::sys {
             i32 null_dev = -1;
 
             auto cleanup = [&] noexcept -> void {
-                for (i32 fd: {in_r, in_w, out_r, out_w, err_r, err_w, null_dev}) {
+                for (i32 fd : {in_r, in_w, out_r, out_w, err_r, err_w, null_dev}) {
                     if (fd != -1) {
                         unix::close(fd);
                     }
@@ -190,7 +189,7 @@ export namespace stdx::sys {
                     case Stdio::INHERIT:
                         break;
                 }
-                for (i32 fd: {in_r, in_w, out_r, out_w, err_r, err_w, null_dev}) {
+                for (i32 fd : {in_r, in_w, out_r, out_w, err_r, err_w, null_dev}) {
                     if (fd != -1) {
                         unix::close(fd);
                     }
@@ -210,17 +209,17 @@ export namespace stdx::sys {
                     unix::clearenv();
                     #endif
                 }
-                for (const String& key: _env_rem) {
+                for (const String& key : _env_rem) {
                     unix::unsetenv(key.c_str());
                 }
-                for (auto& [key, val]: _env_set) {
+                for (auto& [key, val] : _env_set) {
                     unix::setenv(key.c_str(), val.c_str(), 1);
                 }
 
                 Vector<const char*> argv;
                 argv.reserve(_prog_args.size() + 2);
                 argv.push_back(_prog.c_str());
-                for (const String& a: _prog_args) {
+                for (const String& a : _prog_args) {
                     argv.push_back(a.c_str());
                 }
                 argv.push_back(nullptr);
@@ -229,7 +228,7 @@ export namespace stdx::sys {
                 unix::_exit(127);
             }
 
-            for (i32 fd: {in_r, out_w, err_w, null_dev}) {
+            for (i32 fd : {in_r, out_w, err_w, null_dev}) {
                 if (fd != -1) {
                     unix::close(fd);
                 }
@@ -260,7 +259,7 @@ export namespace stdx::sys {
                 }
             };
             auto cleanup = [&] noexcept -> void {
-                for (win32::Handle* h: {&in_r, &in_w, &out_r, &out_w, &err_r, &err_w, &null_dev}) {
+                for (win32::Handle* h : {&in_r, &in_w, &out_r, &out_w, &err_r, &err_w, &null_dev}) {
                     close_h(*h);
                 }
             };
@@ -319,7 +318,7 @@ export namespace stdx::sys {
             cmdline += L'"';
             cmdline.append(_prog.begin(), _prog.end());
             cmdline += L'"';
-            for (const String& a: _prog_args) {
+            for (const String& a : _prog_args) {
                 cmdline += L" \"";
                 cmdline.append(a.begin(), a.end());
                 cmdline += L'"';
@@ -358,7 +357,7 @@ export namespace stdx::sys {
                 win32::ResumeThread(pi.hThread);
             }
 
-            for (win32::Handle* h: {&in_r, &out_w, &err_w, &null_dev}) {
+            for (win32::Handle* h : {&in_r, &out_w, &err_w, &null_dev}) {
                 close_h(*h);
             }
 
@@ -444,7 +443,7 @@ export namespace stdx::sys {
         template <InputRange R>
             requires ConvertibleTo<RangeValue<R>, StringView>
         Builder& args(R&& range) {
-            for (ConvertibleTo<StringView> auto&& a: range) {
+            for (ConvertibleTo<StringView> auto&& a : range) {
                 _prog_args.emplace_back(StringView(a));
             }
             return *this;
@@ -464,7 +463,7 @@ export namespace stdx::sys {
         static Builder from_args(R&& range) {
             Builder b{""sv};
             bool first = true;
-            for (ConvertibleTo<StringView> auto&& a: range) {
+            for (ConvertibleTo<StringView> auto&& a : range) {
                 if (first) {
                     b._prog = String(StringView(a));
                     first = false;
@@ -525,7 +524,7 @@ export namespace stdx::sys {
         [[nodiscard]]
         Expected<ExitStatus, ErrorCode> status() const {
             Expected<Process, ErrorCode> child = spawn();
-            if (!child) {
+            if (!child.has_value()) {
                 return Unexpected(child.error());
             }
             return child->wait();
@@ -543,7 +542,7 @@ export namespace stdx::sys {
                 .stdout(Stdio::PIPED)
                 .stderr(Stdio::PIPED);
             Expected<Process, ErrorCode> child = temp.spawn();
-            if (!child) {
+            if (!child.has_value()) {
                 return Unexpected(child.error());
             }
             return child->wait_with_output();

@@ -29,7 +29,7 @@ jobs:
           # is requested rather than plain 'llvm' so that a Homebrew bump cannot
           # quietly move this job to a different major version.
           brew update
-          brew install llvm@22 ninja cmake libsodium gmp lua unixodbc
+          brew install llvm@22 ninja cmake openssl@3 gmp lua unixodbc
 
       - name: Report toolchain
         run: |

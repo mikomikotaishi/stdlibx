@@ -13,6 +13,7 @@ using stdx::exec::SetStopped;
 using stdx::exec::SetValue;
 using stdx::exec::Start;
 using stdx::exec::Task;
+using stdx::process::Process;
 
 /**
  * @namespace stdx::net
@@ -167,7 +168,7 @@ export namespace stdx::net {
 
             void start() & noexcept {
                 try {
-                    reactor->add(handle, interest, [this]([[maybe_unused]] const Event& event) -> void {
+                    reactor->add(handle, interest, [this](const Event& _) -> void {
                         reactor->remove(handle);
                         SetValue(Ops::move(receiver));
                     });
@@ -282,7 +283,7 @@ export namespace stdx::net {
                     SetValue(Ops::move(receiver), Ops::move(*result));
                     return;
                 }
-                inner.emplace(Connect(Readiness(*reactor, handle, interest), Retry{this}));
+                inner.emplace(Connect(Readiness(*reactor, handle, interest), Retry {.self = this}));
                 Start(*inner);
             } catch (...) {
                 SetError(Ops::move(receiver), System::current_exception());
@@ -312,7 +313,9 @@ export namespace stdx::net {
         auto connect(Rcvr receiver) const {
             S* s = stream;
             Span<byte> buf = into;
-            auto step = [s, buf]() -> Optional<usize> { return s->try_receive(buf); };
+            auto step = [s, buf] -> Optional<usize> {
+                return s->try_receive(buf);
+            };
             return RetryOperation<usize, decltype(step), Rcvr>{
                 reactor, stream->native_handle(), Interest::READ,
                 Ops::move(step), Ops::move(receiver), nullopt,
@@ -342,7 +345,9 @@ export namespace stdx::net {
         auto connect(Rcvr receiver) const {
             S* s = stream;
             Span<const byte> buf = from;
-            auto step = [s, buf]() -> Optional<usize> { return s->try_send(buf); };
+            auto step = [s, buf] -> Optional<usize> {
+                return s->try_send(buf);
+            };
             return RetryOperation<usize, decltype(step), Rcvr>{
                 reactor, stream->native_handle(), Interest::WRITE,
                 Ops::move(step), Ops::move(receiver), nullopt,
@@ -378,7 +383,9 @@ export namespace stdx::net {
         using Inner = stdx::exec::ConnectResult<Readiness, Retry>;
         Optional<Inner> inner;
 
-        void start() & noexcept { pump(); }
+        void start() & noexcept {
+            pump();
+        }
 
         void pump() noexcept {
             try {
@@ -517,13 +524,13 @@ export namespace stdx::net {
      * not be leaked, so it is returned as an ordinary (non-awaitable) Process
      * rather than discarded - the caller can still wait() on it synchronously.
      */
-    inline Expected<stdx::sys::Process, ErrorCode> Reactor::spawn(stdx::sys::Process::Builder builder) {
-        Expected<stdx::sys::Process, ErrorCode> child = builder.spawn();
-        if (!child) {
+    inline Expected<Process, ErrorCode> Reactor::spawn(Process::Builder builder) {
+        Expected<Process, ErrorCode> child = builder.spawn();
+        if (!child.has_value()) {
             return child;
         }
         const i32 pidfd = static_cast<i32>(
-            stdx::net::pidfd_open(static_cast<unix::ProcessId>(child->id()), 0)
+            pidfd_open(static_cast<unix::ProcessId>(child->id()), 0)
         );
         if (pidfd == -1) {
             // The child exists and is running; hand it back un-bound so it is
@@ -536,13 +543,17 @@ export namespace stdx::net {
     #endif
 }
 
+using stdx::net::Interest;
+using stdx::net::ReactorException;
+using stdx::net::Readiness;
+
 #ifdef __linux__
 /**
- * @namespace stdx::sys
+ * @namespace stdx::process
  * @brief Out-of-line definition of Process::wait_async, which needs the
  * complete Reactor and Readiness types from this header.
  */
-namespace stdx::sys {
+namespace stdx::process {
     /**
      * @brief Asynchronously wait for the child to exit. @see declaration.
      *
@@ -551,10 +562,10 @@ namespace stdx::sys {
      * non-blocking waitpid to collect the real exit status. The pidfd stays
      * open and owned by the Process; closing it is the Process's job.
      */
-    inline ReactorTask<ExitStatus> Process::wait_async(stdx::net::Reactor& reactor) {
+    inline ReactorTask<ExitStatus> Process::wait_async(Reactor& reactor) {
         // Precondition: the Process must have been spawned via Reactor::spawn.
         if (_exit_pidfd == -1) {
-            throw stdx::net::ReactorException(
+            throw ReactorException(
                 "Process::wait_async requires a Process spawned via Reactor::spawn"
             );
         }
@@ -565,7 +576,7 @@ namespace stdx::sys {
         // A readable pidfd means the child has exited. One wait is enough: a
         // pidfd does not go readable and then clear, so there is no spurious
         // wakeup to loop around the way the socket operations must.
-        co_await stdx::net::Readiness(reactor, _exit_pidfd, stdx::net::Interest::READ);
+        co_await Readiness(reactor, _exit_pidfd, Interest::READ);
 
         i32 status = 0;
         unix::ProcessId ret;
@@ -631,7 +642,7 @@ namespace stdx::net {
          * stdexec requires of any task start scheduler.
          */
         [[nodiscard]]
-        ReactorScheduler query(stdx::exec::types::GetStartScheduler) const noexcept {
+        ReactorScheduler query(stdx::exec::types::GetStartScheduler _) const noexcept {
             return scheduler;
         }
 
@@ -642,7 +653,7 @@ namespace stdx::net {
          * that ask for a plain scheduler still find the reactor's.
          */
         [[nodiscard]]
-        ReactorScheduler query(stdx::exec::types::GetScheduler) const noexcept {
+        ReactorScheduler query(stdx::exec::types::GetScheduler _) const noexcept {
             return scheduler;
         }
     };
@@ -683,6 +694,46 @@ namespace stdx::net {
             };
         }
     };
+
+    /**
+     * @internal
+     * @struct CollectReceiver<void>
+     * @brief The void specialization: a Task<void> completes with no value.
+     *
+     * A value-less set_value() is the whole difference. Without this,
+     * run_until<void> would try to form an Optional<void> and a set_value(void)
+     * overload, both ill-formed - so a reactor coroutine that does work for its
+     * effect rather than its result (an async WebSocket run loop, say) had no way
+     * to be driven. This keeps run_until usable for T == void.
+     */
+    template <>
+    struct CollectReceiver<void> {
+        using receiver_concept = ReceiverTag;
+
+        ExceptionPointer* error; ///< Set if the Task threw.
+        bool* done; ///< Set on any completion, successful or not.
+        ReactorScheduler scheduler; ///< Handed to the Task through @ref get_env.
+
+        void set_value() noexcept {
+            *done = true;
+        }
+
+        void set_error(ExceptionPointer thrown) noexcept {
+            *error = Ops::move(thrown);
+            *done = true;
+        }
+
+        void set_stopped() noexcept {
+            *done = true;
+        }
+
+        [[nodiscard]]
+        ReactorReceiverEnv get_env() const noexcept {
+            return ReactorReceiverEnv {
+                .scheduler = scheduler,
+            };
+        }
+    };
     #endif
 }
 
@@ -693,24 +744,45 @@ export namespace stdx::net {
      */
     template <typename T>
     T Reactor::run_until(Reactor::Task<T> task) {
-        Optional<T> value;
         ExceptionPointer error;
         bool done = false;
 
-        auto operation = Connect(
-            Ops::move(task),
-            CollectReceiver<T>{&value, &error, &done, ReactorScheduler(*this)}
-        );
-        Start(operation);
+        // void and value-returning tasks differ only in whether a result is
+        // collected; the drive loop and error handling are identical. if
+        // constexpr keeps the one definition serving both rather than needing a
+        // separate run_until<void>.
+        if constexpr (SameAs<T, void>) {
+            auto operation = Connect(
+                Ops::move(task),
+                CollectReceiver<void>{&error, &done, ReactorScheduler(*this)}
+            );
+            Start(operation);
 
-        while (!done) {
-            static_cast<void>(run_once());
-        }
+            while (!done) {
+                static_cast<void>(run_once());
+            }
 
-        if (error != nullptr) {
-            System::rethrow_exception(error);
+            if (error != nullptr) {
+                System::rethrow_exception(error);
+            }
+        } else {
+            Optional<T> value;
+
+            auto operation = Connect(
+                Ops::move(task),
+                CollectReceiver<T>{&value, &error, &done, ReactorScheduler(*this)}
+            );
+            Start(operation);
+
+            while (!done) {
+                static_cast<void>(run_once());
+            }
+
+            if (error != nullptr) {
+                System::rethrow_exception(error);
+            }
+            return Ops::move(*value);
         }
-        return Ops::move(*value);
     }
 
     #endif

@@ -35,7 +35,7 @@ jobs:
           cl
 
       # The optional extensions are off for now, and not because they cannot
-      # work: libsodium, GMP, Lua and ODBC all have Windows builds. They are off
+      # work: OpenSSL, GMP, Lua and ODBC all have Windows builds. They are off
       # because the first thing this job needs to answer is whether the core
       # module graph and the win32 wrappers compile at all, and a vcpkg failure
       # would answer a different question. Turn them on one at a time once the
@@ -46,7 +46,7 @@ jobs:
           cmake -S . -B build -G Ninja ^
             -DCMAKE_BUILD_TYPE=Release ^
             -DSTDLIBX_BUILD_TESTS=ON ^
-            -DSTDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY=OFF ^
+            -DSTDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY=OFF ^
             -DSTDLIBX_EXTENSIONS_COMPILE_LUA_LIBRARY=OFF ^
             -DSTDLIBX_EXTENSIONS_COMPILE_MATH_GMP_LIBRARY=OFF ^
             -DSTDLIBX_EXTENSIONS_COMPILE_SQL_LIBRARY=OFF ^

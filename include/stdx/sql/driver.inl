@@ -235,7 +235,7 @@ export namespace stdx::sql {
             String quoted;
             quoted.reserve(value.size() + 2);
             quoted += '{';
-            for (const char character: value) {
+            for (const char character : value) {
                 quoted += character;
                 if (character == '}') {
                     quoted += '}';

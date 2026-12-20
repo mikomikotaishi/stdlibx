@@ -10,7 +10,7 @@ namespace stdx::core {
      * @brief Definition of the UnicodeNames enumeration.
      * @version Unicode Standard 17.0
      */
-    enum class UnicodeNames: char32 {
+    enum class UnicodeNames : char32 {
         START_OF_HEADING = 0x0001,
         START_OF_TEXT = 0x0002,
         END_OF_TEXT = 0x0003,

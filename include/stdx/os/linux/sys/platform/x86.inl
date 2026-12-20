@@ -32,7 +32,7 @@ namespace stdx::os::linux::sys::platform {
 export namespace stdx::os::linux::sys::platform {
     #if defined(__linux__) && __has_include(<sys/platform/x86.h>)
     using CpuIdFeature = ::cpuid_feature;
-    enum class CpuIdRegisterIndex: u8 {
+    enum class CpuIdRegisterIndex : u8 {
         INDEX_EAX = static_cast<int>(cpuid_register_index::cpuid_register_index_eax),
         INDEX_EBX = static_cast<int>(cpuid_register_index::cpuid_register_index_ebx),
         INDEX_ECX = static_cast<int>(cpuid_register_index::cpuid_register_index_ecx),

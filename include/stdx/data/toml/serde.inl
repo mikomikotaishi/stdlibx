@@ -95,7 +95,7 @@ namespace stdx::data::toml {
     [[nodiscard]]
     Toml enum_to_toml(E value) {
         Toml result;
-        template for (constexpr Enumerator e: Ops::static_array(Enum<E>().enumerators())) {
+        template for (constexpr Enumerator e : Ops::static_array(Enum<E>().enumerators())) {
             constexpr StringView name = e.name().value();
             if (value == [:e.value():]) {
                 result = Toml(String(name));
@@ -113,7 +113,7 @@ namespace stdx::data::toml {
         if (!name.has_value()) {
             throw TomlTypeException("expected a string for an enum value");
         }
-        template for (constexpr Enumerator e: Ops::static_array(Enum<E>().enumerators())) {
+        template for (constexpr Enumerator e : Ops::static_array(Enum<E>().enumerators())) {
             constexpr StringView enumerator_name = e.name().value();
             if (*name == enumerator_name) {
                 return [:e.value():];
@@ -141,7 +141,7 @@ namespace stdx::data::toml {
     template <bool Forced, typename T>
     void write_fields(const T& value, TomlTable& table) {
         constexpr AccessContext ctx = fields_access<T, Forced>();
-        template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+        template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
             if constexpr (!is_excluded<DataFormat::TOML, field>()) {
                 using Mem = typename [:field.type().value():];
                 if constexpr (is_flattened<DataFormat::TOML, field>()) {
@@ -167,7 +167,7 @@ namespace stdx::data::toml {
     [[=Throws<TomlTypeException>]]
     void read_fields(const TomlTable& table, T& result) {
         constexpr AccessContext ctx = fields_access<T, Forced>();
-        template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+        template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
             if constexpr (!is_excluded<DataFormat::TOML, field>()) {
                 if constexpr (is_flattened<DataFormat::TOML, field>()) {
                     read_fields<Forced>(table, result.[:field.value():]);
@@ -206,7 +206,7 @@ namespace stdx::data::toml {
         } else if constexpr (SerdeSequence<T>) {
             Toml::Array array;
             array.reserve(value.size());
-            for (const auto& element: value) {
+            for (const auto& element : value) {
                 array.push_back(serialize_value<Forced>(element));
             }
             return Toml(Ops::move(array));
@@ -248,7 +248,7 @@ namespace stdx::data::toml {
             T out;
             const Toml::Array& array = toml.as_array();
             out.reserve(array.size());
-            for (const Toml& element: array) {
+            for (const Toml& element : array) {
                 out.push_back(deserialize_value<Element, Forced>(element));
             }
             return out;

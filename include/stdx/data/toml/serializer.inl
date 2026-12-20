@@ -26,7 +26,7 @@ namespace stdx::data::toml {
         if (key.empty()) {
             return false;
         }
-        for (const char c: key) {
+        for (const char c : key) {
             const bool ok = (c >= 'a' && c <= 'z')
                 || (c >= 'A' && c <= 'Z')
                 || (c >= '0' && c <= '9')
@@ -47,7 +47,7 @@ namespace stdx::data::toml {
      */
     inline void write_basic_string(StringView s, String& out) {
         out += '"';
-        for (const char c: s) {
+        for (const char c : s) {
             switch (c) {
                 case '"': out += "\\\""; break;
                 case '\\': out += "\\\\"; break;
@@ -269,7 +269,7 @@ namespace stdx::data::toml {
             if (arr.empty()) {
                 return false;
             }
-            for (const Toml& e: arr) {
+            for (const Toml& e : arr) {
                 if (!e.is_table()) {
                     return false;
                 }
@@ -305,12 +305,16 @@ namespace stdx::data::toml {
                 out += Ops::fmt("\n[{}]\n", child_path);
                 write_section(v.as_table(), child_path, out);
             } else if (is_array_of_tables(v)) {
-                for (const Toml& element: v.as_array()) {
+                for (const Toml& element : v.as_array()) {
                     out += Ops::fmt("\n[[{}]]\n", child_path);
                     write_section(element.as_table(), child_path, out);
                 }
             }
         }
+    }
+
+    inline void Toml::write_file(const Path& path) const {
+        ::stdx::data::write_file(path, to_string());
     }
 
     inline String Toml::to_string() const {

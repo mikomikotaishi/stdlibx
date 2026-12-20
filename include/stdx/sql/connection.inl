@@ -324,7 +324,7 @@ export namespace stdx::sql {
             while (rs.next()) {
                 T row{};
                 i32 column = 1;
-                template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+                template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
                     using Mem = typename [:field.type().value():];
                     if (Optional<Mem> value = rs.get<Mem>(column); value.has_value()) {
                         row.[:field.value():] = *value;

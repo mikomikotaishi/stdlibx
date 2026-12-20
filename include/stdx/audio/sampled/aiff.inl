@@ -27,7 +27,7 @@ namespace stdx::audio::sampled {
     /// "NONE" - uncompressed big-endian signed PCM (default for AIFF).
     /// "sowt" - uncompressed little-endian signed PCM (Apple swap; same payload as WAV PCM).
     /// "fl32" / "FL32" - 32-bit IEEE float, big-endian.
-    enum class AiffCodec: u8 {
+    enum class AiffCodec : u8 {
         NONE,
         SOWT,
         FL32,
@@ -120,7 +120,7 @@ namespace stdx::audio::sampled {
      * order and 32-bit IEEE float; rejects compressed codecs.
      * @extends AudioInputStream
      */
-    class AiffAudioInputStream final: public AudioInputStream {
+    class AiffAudioInputStream final : public AudioInputStream {
     private:
         InputFileStream _file;
         Vector<u8> _raw_buf;
@@ -179,14 +179,14 @@ namespace stdx::audio::sampled {
                     }
                     break;
                 default:
-                    Ops::unreachable();
+                    System::unreachable();
             }
         }
     public:
         THROWS(UnsupportedAudioFileException)
         explicit AiffAudioInputStream(const Path& path) {
             _file.open(path, OpenMode::BINARY);
-            if (!_file) {
+            if (!_file.is_open()) {
                 throw UnsupportedAudioFileException("cannot open AIFF file");
             }
 

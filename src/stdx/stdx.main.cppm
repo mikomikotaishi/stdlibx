@@ -44,7 +44,8 @@ using namespace stdx::literals;
 #include "stdx/meta/fixed_string.inl"
 #include "stdx/meta/specialization.inl"
 #include "stdx/meta/typeindex.inl"
-#include "stdx/meta/typeinfo.inl"
+
+#include "stdx/rtti/typeinfo.inl"
 
 #include "stdx/text/text_encoding.inl"
 
@@ -72,9 +73,8 @@ using namespace stdx::literals;
 #include "stdx/core/tuple.inl"
 #include "stdx/core/variant.inl"
 
-#include "stdx/sys/csetjmp.inl"
-#include "stdx/sys/csignal.inl"
-#include "stdx/sys/cstdlib.inl"
+#include "stdx/process/csignal.inl"
+#include "stdx/process/cstdlib.inl"
 
 #include "stdx/fmt/charconv.inl"
 #include "stdx/fmt/cinttypes.inl"
@@ -123,6 +123,10 @@ using namespace stdx::literals;
 
 #include "stdx/core/throws.inl"
 #include "stdx/core/ops.inl"
+
+#include "stdx/sys/runtime.inl"
+
+#include "stdx/debug/debuggers.inl"
 
 #include "stdx/math/ratio.inl"
 
@@ -246,14 +250,14 @@ using namespace stdx::literals;
 
 #include "stdx/io/scanner.inl"
 
-#include "stdx/linq/linq.inl"
+#include "stdx/ranges/query.inl"
 
 #include "stdx/fs/glob.inl"
 
-#include "stdx/sys/exit.inl"
+#include "stdx/process/exit.inl"
 #include "stdx/net/reactor.task.inl"
-#include "stdx/sys/process.inl"
-#include "stdx/sys/process.builder.inl"
+#include "stdx/process/process.inl"
+#include "stdx/process/process.builder.inl"
 
 #include "stdx/time/chrono.inl"
 #include "stdx/time/format.inl"
@@ -281,6 +285,8 @@ using namespace stdx::literals;
 #include "stdx/util/logging/logger.inl"
 
 #include "stdx/data/annotations.inl"
+
+#include "stdx/data/read_file.inl"
 
 #include "stdx/data/json/exceptions.inl"
 #include "stdx/data/json/value.inl"

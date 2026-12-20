@@ -171,8 +171,7 @@ export namespace stdx::data {
     struct ReflectableAnnotation {};
 
     /**
-     * @brief The {@code [[=Reflectable]]} class annotation:
-     * {@code struct [[=Reflectable]] Account { ... };}
+     * @brief The {@code [[=Reflectable]]} class annotation : * {@code struct [[=Reflectable]] Account { ... };}
      *
      * For a type you cannot annotate, pass @ref AllowPrivate to the
      * serialize/deserialize call instead.
@@ -316,7 +315,7 @@ namespace stdx::data {
     [[nodiscard]]
     consteval bool is_excluded() {
         bool excluded = false;
-        template for (constexpr stdx::meta::reflect::Annotation ann: Ops::static_array(field.annotations())) {
+        template for (constexpr stdx::meta::reflect::Annotation ann : Ops::static_array(field.annotations())) {
             using Ann = typename [:ann.type().value():];
             if constexpr (ExcludedFrom<Ann, Format>) {
                 excluded = true;
@@ -333,7 +332,7 @@ namespace stdx::data {
     [[nodiscard]]
     consteval bool is_flattened() {
         bool flattened = false;
-        template for (constexpr stdx::meta::reflect::Annotation ann: Ops::static_array(field.annotations())) {
+        template for (constexpr stdx::meta::reflect::Annotation ann : Ops::static_array(field.annotations())) {
             using Ann = typename [:ann.type().value():];
             if constexpr (FlattenedIn<Ann, Format>) {
                 flattened = true;
@@ -351,7 +350,7 @@ namespace stdx::data {
     [[nodiscard]]
     consteval bool is_renamed() {
         bool renamed = false;
-        template for (constexpr stdx::meta::reflect::Annotation ann: Ops::static_array(field.annotations())) {
+        template for (constexpr stdx::meta::reflect::Annotation ann : Ops::static_array(field.annotations())) {
             using Ann = typename [:ann.type().value():];
             if constexpr (IsPropertyNameAnnotation<Ann, Format> || IsRenameAnnotation<Ann>) {
                 renamed = true;
@@ -373,7 +372,7 @@ namespace stdx::data {
     consteval StringView key_of() {
         Optional<StringView> specific;
         Optional<StringView> universal;
-        template for (constexpr stdx::meta::reflect::Annotation ann: Ops::static_array(field.annotations())) {
+        template for (constexpr stdx::meta::reflect::Annotation ann : Ops::static_array(field.annotations())) {
             using Ann = typename [:ann.type().value():];
             if constexpr (IsPropertyNameAnnotation<Ann, Format>) {
                 constexpr Ann instance = ann.template as<Ann>();
@@ -476,7 +475,7 @@ namespace stdx::data {
     template <DataFormat Format, typename T, bool Forced>
     consteval void collect_keys(Vector<StringView>& out) {
         constexpr stdx::meta::reflect::AccessContext ctx = fields_access<T, Forced>();
-        template for (constexpr stdx::meta::reflect::Field field: Ops::static_array(stdx::meta::reflect::Class<T>().fields(ctx))) {
+        template for (constexpr stdx::meta::reflect::Field field : Ops::static_array(stdx::meta::reflect::Class<T>().fields(ctx))) {
             if constexpr (!is_excluded<Format, field>()) {
                 if constexpr (is_flattened<Format, field>()) {
                     using Mem = RemoveConstVolatileReferenceType<typename [:field.type().value():]>;

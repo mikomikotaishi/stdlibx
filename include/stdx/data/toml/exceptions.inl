@@ -14,7 +14,7 @@ export namespace stdx::data::toml {
      * fit no more specific subclass; most failures raise a @ref TomlParseException
      * or @ref TomlTypeException instead, both catchable as a TomlException.
      */
-    class TomlException: public Exception {
+    class TomlException : public Exception {
     private:
         String _msg; ///< The human-readable description of the error.
     public:
@@ -39,7 +39,7 @@ export namespace stdx::data::toml {
      * ones TOML uniquely has (redefining a table, overwriting a value with a
      * table, a dotted key that collides with an existing one).
      */
-    class TomlParseException: public TomlException {
+    class TomlParseException : public TomlException {
     private:
         usize _line; ///< The 1-based line of the failure.
         usize _column; ///< The 1-based column of the failure.
@@ -77,7 +77,7 @@ export namespace stdx::data::toml {
      * for. The non-throwing counterparts (@ref Toml::as, @ref Toml::try_parse)
      * report the mismatch through their return type instead.
      */
-    class TomlTypeException: public TomlException {
+    class TomlTypeException : public TomlException {
     public:
         using TomlException::TomlException;
     };

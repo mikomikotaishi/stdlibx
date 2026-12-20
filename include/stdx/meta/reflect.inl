@@ -18,7 +18,7 @@ export namespace stdx::meta::reflect {
      * @enum ReflectionOf
      * @brief The kind of entity reflected by an Info. Used for type dispatch in Mirror and its subclasses.
      */
-    enum class ReflectionOf: u8 {
+    enum class ReflectionOf : u8 {
         NONE, ///< Null reflection
         SCALAR, ///< A value of scalar type
         STATIC_OBJECT, ///< An object of static storage duration
@@ -47,7 +47,7 @@ export namespace stdx::meta::reflect {
      * @enum Modifier
      * @brief The kind of modifier applied to an entity.
      */
-    enum class Modifier: u8 {
+    enum class Modifier : u8 {
         ALIGNAS, ///< The entity is declared with an alignas specifier or has an alignment specified by the implementation.
         ALIGNOF, ///< The entity is declared with an alignof specifier or has an alignment specified by the implementation.
         CONST, ///< The entity is const-qualified.
@@ -78,7 +78,7 @@ export namespace stdx::meta::reflect {
      * @enum AccessFlag
      * @brief Access level of a class member.
      */
-    enum class AccessFlag: u8 {
+    enum class AccessFlag : u8 {
         PUBLIC, ///< Public access (default for non-class-scope entities)
         PROTECTED, ///< Protected access (class members declared protected)
         PRIVATE, ///< Private access (class members declared private)
@@ -88,7 +88,7 @@ export namespace stdx::meta::reflect {
      * @enum CvQualifier
      * @brief CV qualifiers, which apply to types, member functions, and data members.
      */
-    enum class CvQualifier: u8 {
+    enum class CvQualifier : u8 {
         CONST, ///< The entity is const-qualified.
         VOLATILE, ///< The entity is volatile-qualified.
     };
@@ -97,7 +97,7 @@ export namespace stdx::meta::reflect {
      * @enum RefQualifier
      * @brief Reference qualifier on a member function (&, &&, or unqualified).
      */
-    enum class RefQualifier: u8 {
+    enum class RefQualifier : u8 {
         NONE, ///< No reference qualifier
         LVALUE, ///< Lvalue reference qualifier (&)
         RVALUE, ///< Rvalue reference qualifier (&&)
@@ -110,7 +110,7 @@ export namespace stdx::meta::reflect {
      * Not every specifier is meaningful on every kind of entity; methods that return
      * an EnumSet<FunctionSpecifier> only populate the bits applicable to that entity.
      */
-    enum class FunctionSpecifier: u8 {
+    enum class FunctionSpecifier : u8 {
         VIRTUAL, ///< The function is virtual.
         PURE_VIRTUAL, ///< The function is pure virtual.
         OVERRIDE, ///< The function is declared with the override specifier.
@@ -126,7 +126,7 @@ export namespace stdx::meta::reflect {
      * @enum StorageClass
      * @brief Storage class of a variable or static data member.
      */
-    enum class StorageClass: u8 {
+    enum class StorageClass : u8 {
         NONE, ///< No storage class (automatic storage duration for variables, non-static for data members)
         AUTOMATIC, ///< Automatic storage duration (local variables)
         STATIC, ///< Static storage duration (variables declared with static or data members declared with static)
@@ -137,7 +137,7 @@ export namespace stdx::meta::reflect {
      * @enum Linkage
      * @brief Linkage of a named entity.
      */
-    enum class Linkage: u8 {
+    enum class Linkage : u8 {
         NONE, ///< No linkage (local variables, unnamed entities)
         INTERNAL, ///< Internal linkage (entities declared in an unnamed namespace or with the static specifier at namespace scope)
         MODULE, ///< Module linkage (entities declared in a named module interface unit or with the export specifier)
@@ -611,7 +611,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Mirror> template_arguments(this const auto& self) {
             Vector<Mirror> result;
-            for (Info a: reflect::template_arguments_of(self._info)) {
+            for (Info a : reflect::template_arguments_of(self._info)) {
                 result.emplace_back(a);
             }
             return result;
@@ -732,7 +732,7 @@ export namespace stdx::meta::reflect {
      * Class<T>, Enum<E>, and Union<U> for entities whose type is
      * known statically.
      */
-    class Type: public Mirror, public Templated {
+    class Type : public Mirror, public Templated {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Type(Info i):
@@ -1273,7 +1273,7 @@ export namespace stdx::meta::reflect {
     /**
      * @interface MemberOf
      * @brief Stateless interface granting the queries that are meaningful for
-     * an entity declared at class scope: visibility, static-ness, and the
+     * an entity declared at class scope : visibility, static-ness, and the
      * declaring class. Reaches the reflection through the final type's _info
      * via a deduced explicit object parameter.
      */
@@ -1336,7 +1336,7 @@ export namespace stdx::meta::reflect {
      * needed (see Class::members). Like every wrapper, a cheap value over a
      * single Info: copy it, do not reference it.
      */
-    class Member: public Mirror, public MemberOf {
+    class Member : public Mirror, public MemberOf {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Member(Info i) noexcept:
@@ -1361,7 +1361,7 @@ export namespace stdx::meta::reflect {
      * @extends Mirror
      * @implements Typed
      */
-    class Parameter: public Mirror, public Typed {
+    class Parameter : public Mirror, public Typed {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Parameter(Info i):
@@ -1403,7 +1403,7 @@ export namespace stdx::meta::reflect {
      * @extends Mirror
      * @implements OperatorOf
      */
-    class Callback: public Mirror, public OperatorOf {
+    class Callback : public Mirror, public OperatorOf {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Callback(Info i):
@@ -1429,7 +1429,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Parameter> parameters() const {
             Vector<Parameter> result;
-            for (Info p: reflect::parameters_of(_info)) {
+            for (Info p : reflect::parameters_of(_info)) {
                 result.emplace_back(p);
             }
             return result;
@@ -1493,7 +1493,7 @@ export namespace stdx::meta::reflect {
      * @extends Callback
      * @implements MemberOf
      */
-    class Method: public Callback, public MemberOf {
+    class Method : public Callback, public MemberOf {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Method(Info i):
@@ -1636,7 +1636,7 @@ export namespace stdx::meta::reflect {
      * @implements MemberOf
      * @implements Typed
      */
-    class Field: public Mirror, public MemberOf, public Typed {
+    class Field : public Mirror, public MemberOf, public Typed {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Field(Info i):
@@ -1686,7 +1686,7 @@ export namespace stdx::meta::reflect {
      * @extends Mirror
      * @implements Typed
      */
-    class Variable: public Mirror, public Typed {
+    class Variable : public Mirror, public Typed {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Variable(Info i):
@@ -1807,7 +1807,7 @@ export namespace stdx::meta::reflect {
      * @extends Callback
      * @implements MemberOf
      */
-    class Constructor: public Callback, public MemberOf {
+    class Constructor : public Callback, public MemberOf {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Constructor(Info i):
@@ -1865,7 +1865,7 @@ export namespace stdx::meta::reflect {
      * @extends Callback
      * @implements MemberOf
      */
-    class Destructor: public Callback, public MemberOf {
+    class Destructor : public Callback, public MemberOf {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Destructor(Info i):
@@ -1917,7 +1917,7 @@ export namespace stdx::meta::reflect {
      * @implements MemberOf
      * @implements Typed
      */
-    class Base: public Mirror, public MemberOf, public Typed {
+    class Base : public Mirror, public MemberOf, public Typed {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Base(Info i):
@@ -1947,7 +1947,7 @@ export namespace stdx::meta::reflect {
      * @extends Mirror
      * @implements Typed
      */
-    class Enumerator: public Mirror, public Typed {
+    class Enumerator : public Mirror, public Typed {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Enumerator(Info i):
@@ -1977,7 +1977,7 @@ export namespace stdx::meta::reflect {
      * @brief Represents a namespace in the reflection system.
      * @extends Mirror
      */
-    class Namespace: public Mirror {
+    class Namespace : public Mirror {
     public:
         static const Namespace GLOBAL; ///< The global namespace.
 
@@ -2026,7 +2026,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Mirror> members(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Mirror> result;
-            for (Info m: reflect::members_of(_info, ctx)) {
+            for (Info m : reflect::members_of(_info, ctx)) {
                 result.emplace_back(m);
             }
             return result;
@@ -2040,7 +2040,7 @@ export namespace stdx::meta::reflect {
      * @brief Represents a namespace alias in the reflection system.
      * @extends Mirror
      */
-    class NamespaceAlias: public Mirror {
+    class NamespaceAlias : public Mirror {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval NamespaceAlias(Info i):
@@ -2069,7 +2069,7 @@ export namespace stdx::meta::reflect {
      * @brief Represents a type alias in the reflection system.
      * @extends Mirror
      */
-    class TypeAlias: public Mirror {
+    class TypeAlias : public Mirror {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval TypeAlias(Info i):
@@ -2105,7 +2105,7 @@ export namespace stdx::meta::reflect {
      * @implements Templated
      * @implements Substitutable<Concept>
      */
-    class Concept: public Mirror, public Templated, public Substitutable<Concept> {
+    class Concept : public Mirror, public Templated, public Substitutable<Concept> {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Concept(Info i):
@@ -2130,7 +2130,7 @@ export namespace stdx::meta::reflect {
      * @extends Mirror
      * @implements Substitutable<Template>
      */
-    class Template: public Mirror, public Substitutable<Template> {
+    class Template : public Mirror, public Substitutable<Template> {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Template(Info i):
@@ -2195,7 +2195,7 @@ export namespace stdx::meta::reflect {
      * @extends Mirror
      * @implements Typed
      */
-    class Annotation: public Mirror, public Typed {
+    class Annotation : public Mirror, public Typed {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval Annotation(Info i):
@@ -2226,7 +2226,7 @@ export namespace stdx::meta::reflect {
      * @extends Mirror
      * @implements Typed
      */
-    class StructuredBinding: public Mirror, public Typed {
+    class StructuredBinding : public Mirror, public Typed {
     public:
         [[=Throws<ReflectiveOperationException>]]
         consteval StructuredBinding(Info i):
@@ -2252,7 +2252,7 @@ export namespace stdx::meta::reflect {
      * @tparam T The class type being reflected.
      */
     template <ReflectableAsClass T>
-    class Class: public Type {
+    class Class : public Type {
     public:
         using Of = T;
         static constexpr Info VALUE = ^^T;
@@ -2279,7 +2279,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Field> fields(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Field> result;
-            for (Info m: reflect::nonstatic_data_members_of(^^T, ctx)) {
+            for (Info m : reflect::nonstatic_data_members_of(^^T, ctx)) {
                 result.emplace_back(m);
             }
             return result;
@@ -2288,7 +2288,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Variable> static_fields(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Variable> result;
-            for (Info m: reflect::static_data_members_of(^^T, ctx)) {
+            for (Info m : reflect::static_data_members_of(^^T, ctx)) {
                 result.emplace_back(m);
             }
             return result;
@@ -2297,7 +2297,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Method> methods(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Method> result;
-            for (Info m: reflect::members_of(^^T, ctx)) {
+            for (Info m : reflect::members_of(^^T, ctx)) {
                 if (reflect::is_function(m)
                     && reflect::is_class_member(m)
                     && !reflect::is_constructor(m)
@@ -2312,7 +2312,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Constructor> constructors(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Constructor> result;
-            for (Info m: reflect::members_of(^^T, ctx)) {
+            for (Info m : reflect::members_of(^^T, ctx)) {
                 if (reflect::is_constructor(m)) {
                     result.emplace_back(m);
                 }
@@ -2331,7 +2331,7 @@ export namespace stdx::meta::reflect {
          */
         [[nodiscard]]
         consteval Optional<Destructor> destructor(AccessContext ctx = AccessContext::unchecked()) const {
-            for (Info m: reflect::members_of(^^T, ctx)) {
+            for (Info m : reflect::members_of(^^T, ctx)) {
                 if (reflect::is_destructor(m)) {
                     return Destructor(m);
                 }
@@ -2342,7 +2342,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Base> bases(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Base> result;
-            for (Info b: reflect::bases_of(^^T, ctx)) {
+            for (Info b : reflect::bases_of(^^T, ctx)) {
                 result.emplace_back(b);
             }
             return result;
@@ -2351,7 +2351,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Mirror> subobjects(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Mirror> result;
-            for (Info s: reflect::subobjects_of(^^T, ctx)) {
+            for (Info s : reflect::subobjects_of(^^T, ctx)) {
                 result.emplace_back(s);
             }
             return result;
@@ -2360,7 +2360,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Mirror> members(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Mirror> result;
-            for (Info m: reflect::members_of(^^T, ctx)) {
+            for (Info m : reflect::members_of(^^T, ctx)) {
                 result.emplace_back(m);
             }
             return result;
@@ -2402,7 +2402,7 @@ export namespace stdx::meta::reflect {
      * @tparam E The enum type being reflected.
      */
     template <ReflectableAsEnum E>
-    class Enum: public Type {
+    class Enum : public Type {
     public:
         using Of = E;
         static constexpr Info VALUE = ^^E;
@@ -2429,7 +2429,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Enumerator> enumerators() const {
             Vector<Enumerator> result;
-            for (Info e: reflect::enumerators_of(^^E)) {
+            for (Info e : reflect::enumerators_of(^^E)) {
                 result.emplace_back(e);
             }
             return result;
@@ -2453,7 +2453,7 @@ export namespace stdx::meta::reflect {
      * @tparam U The union type being reflected.
      */
     template <ReflectableAsUnion U>
-    class Union: public Type {
+    class Union : public Type {
     public:
         using Of = U;
         static constexpr Info VALUE = ^^U;
@@ -2480,7 +2480,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Field> fields(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Field> result;
-            for (Info m: reflect::nonstatic_data_members_of(^^U, ctx)) {
+            for (Info m : reflect::nonstatic_data_members_of(^^U, ctx)) {
                 result.emplace_back(m);
             }
             return result;
@@ -2489,7 +2489,7 @@ export namespace stdx::meta::reflect {
         [[nodiscard]]
         consteval Vector<Mirror> members(AccessContext ctx = AccessContext::unchecked()) const {
             Vector<Mirror> result;
-            for (Info m: reflect::members_of(^^U, ctx)) {
+            for (Info m : reflect::members_of(^^U, ctx)) {
                 result.emplace_back(m);
             }
             return result;
@@ -2498,7 +2498,7 @@ export namespace stdx::meta::reflect {
 
     consteval Vector<Annotation> Mirror::annotations() const {
         Vector<Annotation> result;
-        for (Info a: reflect::annotations_of(_info)) {
+        for (Info a : reflect::annotations_of(_info)) {
             result.emplace_back(a);
         }
         return result;
@@ -2507,7 +2507,7 @@ export namespace stdx::meta::reflect {
     template <typename T>
     consteval Vector<Annotation> Mirror::annotations_with_type() const {
         Vector<Annotation> result;
-        for (Info a: reflect::annotations_of_with_type(_info, ^^T)) {
+        for (Info a : reflect::annotations_of_with_type(_info, ^^T)) {
             result.emplace_back(a);
         }
         return result;

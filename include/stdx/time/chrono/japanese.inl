@@ -26,7 +26,7 @@ export namespace stdx::time::chrono {
          * @enum JapaneseMonth
          * @brief Traditional Japanese month names (和風月名, wafū getsumei).
          */
-        enum class JapaneseMonth: u8 {
+        enum class JapaneseMonth : u8 {
             MUTSUKI = 1, ///< Mutsuki (睦月), the first month of the year (January)
             KISARAGI = 2, ///< Kisaragi (如月), the second month of the year (February)
             YAYOI = 3, ///< Yayoi (弥生), the third month of the year (March)
@@ -49,7 +49,7 @@ export namespace stdx::time::chrono {
          * @enum Era
          * @brief Japanese Imperial calendar era.
          */
-        enum class Era: i32 {
+        enum class Era : i32 {
             MEIJI = 0, ///< Meiji era (1868-01-25 to 1912-07-29)
             TAISHO = 1, ///< Taisho era (1912-07-30 to 1926-12-24)
             SHOWA = 2, ///< Showa era (1926-12-25 to 1989-01-07)
@@ -196,7 +196,7 @@ export namespace stdx::time::chrono {
                 case Era::REIWA:
                     return 2019;
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -299,7 +299,7 @@ export namespace stdx::time::chrono {
                         case DateTextLength::NARROW:
                             return "明治";
                     }
-                    Ops::unreachable();
+                    System::unreachable();
                 case Era::TAISHO:
                     switch (style) {
                         case DateTextLength::FULL:
@@ -309,7 +309,7 @@ export namespace stdx::time::chrono {
                         case DateTextLength::NARROW:
                             return "大正";
                     }
-                    Ops::unreachable();
+                    System::unreachable();
                 case Era::SHOWA:
                     switch (style) {
                         case DateTextLength::FULL:
@@ -319,7 +319,7 @@ export namespace stdx::time::chrono {
                         case DateTextLength::NARROW:
                             return "昭和";
                     }
-                    Ops::unreachable();
+                    System::unreachable();
                 case Era::HEISEI:
                     switch (style) {
                         case DateTextLength::FULL:
@@ -329,7 +329,7 @@ export namespace stdx::time::chrono {
                         case DateTextLength::NARROW:
                             return "平成";
                     }
-                    Ops::unreachable();
+                    System::unreachable();
                 case Era::REIWA:
                     switch (style) {
                         case DateTextLength::FULL:
@@ -339,9 +339,9 @@ export namespace stdx::time::chrono {
                         case DateTextLength::NARROW:
                             return "令和";
                     }
-                    Ops::unreachable();
+                    System::unreachable();
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -373,7 +373,7 @@ export namespace stdx::time::chrono {
             static constexpr Array<Era, 5> ERAS = {
                 Era::MEIJI, Era::TAISHO, Era::SHOWA, Era::HEISEI, Era::REIWA,
             };
-            for (Era e: ERAS) {
+            for (Era e : ERAS) {
                 if (text == era_name(e, style)) {
                     return e;
                 }
@@ -476,7 +476,7 @@ export namespace stdx::time::chrono {
          */
         [[nodiscard]]
         THROWS(DateTimeException)
-        static ChronoLocalDate<JapaneseChronology> date_now();
+        static ChronoLocalDate<JapaneseChronology> today();
     };
 
     using JapaneseDate = ChronoLocalDate<JapaneseChronology>;
@@ -509,7 +509,7 @@ export namespace stdx::time::chrono {
         if (e < MEIJI_START) {
             throw DateTimeException("JapaneseChronology does not support dates before Meiji (1868-01-25)");
         }
-        return JapaneseDate::of_epoch_day(e);
+        return JapaneseDate::from_epoch_day(e);
     }
 
     constexpr JapaneseDate JapaneseChronology::of(Era era, i32 year_of_era, u32 m, u32 d) {
@@ -524,7 +524,7 @@ export namespace stdx::time::chrono {
         return JapaneseDate(py, m, d);
     }
 
-    inline JapaneseDate JapaneseChronology::date_now() {
+    inline JapaneseDate JapaneseChronology::today() {
         return JapaneseDate::now();
     }
 }

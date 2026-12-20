@@ -185,7 +185,7 @@ namespace stdx::audio::midi {
      * Accepts every kind of MidiMessage: UMP-family messages go as their own
      * packets, MIDI 1.0 messages are converted by a UmpEncoder.
      */
-    class AlsaSeqUmpReceiver final: public Receiver {
+    class AlsaSeqUmpReceiver final : public Receiver {
     private:
         const AlsaUmpSeqClient* _client;
         u8 _port;
@@ -215,7 +215,7 @@ namespace stdx::audio::midi {
                 LockGuard<Mutex> guard{_encode_mutex};
                 packets = _encoder.encode(msg);
             }
-            for (const UniversalMidiPacket& packet: packets) {
+            for (const UniversalMidiPacket& packet : packets) {
                 if (!_client->send(_port, _dest_client, _dest_port, packet)) {
                     throw MidiException("snd_seq_ump_event_output_direct failed");
                 }
@@ -237,7 +237,7 @@ namespace stdx::audio::midi {
      * through a UmpParser, which decodes the message class and reassembles
      * multi-packet SysEx.
      */
-    class AlsaSeqUmpTransmitter final: public Transmitter {
+    class AlsaSeqUmpTransmitter final : public Transmitter {
     private:
         const AlsaUmpSeqClient* _client;
         i32 _accept_port; ///< Only events delivered to this port, or -1 for any.
@@ -267,7 +267,7 @@ namespace stdx::audio::midi {
                 }
                 pending.clear();
                 _client->drain(pending);
-                for (const AlsaUmpSeqClient::Incoming& in: pending) {
+                for (const AlsaUmpSeqClient::Incoming& in : pending) {
                     if (_accept_port >= 0 && in.dest_port != static_cast<u8>(_accept_port)) {
                         continue;
                     }
@@ -332,7 +332,7 @@ namespace stdx::audio::midi {
      * target's protocol (MIDI 2.0 if it is a MIDI 2.0 UMP client, else MIDI
      * 1.0) on the target port's group; the kernel converts for legacy targets.
      */
-    class AlsaSeqUmpDevice final: public MidiDevice {
+    class AlsaSeqUmpDevice final : public MidiDevice {
     private:
         MidiDeviceInfo _dev_info;
         i32 _target_client;
@@ -486,7 +486,7 @@ namespace stdx::audio::midi {
      * port. Its receiver sends to everything subscribed; its transmitter hands
      * on whatever is sent to any of its ports.
      */
-    class AlsaVirtualUmpEndpoint final: public MidiDevice {
+    class AlsaVirtualUmpEndpoint final : public MidiDevice {
     private:
         MidiDeviceInfo _dev_info;
         VirtualEndpointOptions _options;

@@ -6,7 +6,7 @@ export namespace java::lang {
      * @brief Binding for java.lang.String.
      * @extends Object
      */
-    class String: public virtual Object {
+    class String : public virtual Object {
     public:
         explicit String(::jobject handle) noexcept: Object(handle) {}
 

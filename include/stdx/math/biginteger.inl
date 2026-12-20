@@ -147,7 +147,7 @@ export namespace stdx::math {
          * @param magnitude The magnitude to increment.
          */
         static void mag_increment(Vector<u32>& magnitude) {
-            for (u32& limb: magnitude) {
+            for (u32& limb : magnitude) {
                 if (++limb != 0) {
                     return;
                 }
@@ -163,7 +163,7 @@ export namespace stdx::math {
          */
         static void mag_mul_add(Vector<u32>& magnitude, u32 multiplier, u32 addend) {
             u64 carry = addend;
-            for (u32& limb: magnitude) {
+            for (u32& limb : magnitude) {
                 const u64 product = static_cast<u64>(limb) * multiplier + carry;
                 limb = static_cast<u32>(product);
                 carry = product >> 32;
@@ -491,7 +491,7 @@ export namespace stdx::math {
         static BigInteger from_twos_words(Vector<u32>&& words, bool negative) {
             if (negative) {
                 u64 carry = 1;
-                for (u32& word: words) {
+                for (u32& word : words) {
                     const u64 sum = static_cast<u64>(~word) + carry;
                     word = static_cast<u32>(sum);
                     carry = sum >> 32;
@@ -1102,7 +1102,7 @@ export namespace stdx::math {
         [[nodiscard]]
         i32 bit_count() const noexcept {
             usize count = 0;
-            for (u32 limb: _mag) {
+            for (u32 limb : _mag) {
                 count += static_cast<usize>(Math::count_pop(limb));
             }
             if (_sign < 0) {
@@ -1154,7 +1154,7 @@ export namespace stdx::math {
             if (w._sign == 0 || w == ONE || !w.test_bit(0)) {
                 return false;
             }
-            for (u32 prime: SMALL_PRIMES) {
+            for (u32 prime : SMALL_PRIMES) {
                 const BigInteger value(prime);
                 if (w == value) {
                     return true;
@@ -1860,10 +1860,10 @@ namespace stdx {
 }
 
 template <>
-struct stdx::core::hash<BigInteger>: public Hash<BigInteger> {};
+struct stdx::core::hash<BigInteger> : public Hash<BigInteger> {};
 
 template <>
-struct stdx::fmt::formatter<BigInteger>: public Formatter<BigInteger> {};
+struct stdx::fmt::formatter<BigInteger> : public Formatter<BigInteger> {};
 
 export namespace stdx::literals::inline math_literals {
     [[nodiscard]]

@@ -15,7 +15,7 @@ export namespace stdx::audio::sampled {
      * @enum AudioFileType
      * @brief Container format identifier returned by the file sniffer.
      */
-    enum class AudioFileType: u8 {
+    enum class AudioFileType : u8 {
         UNKNOWN, ///< Magic bytes did not match any known container.
         WAV, ///< Microsoft RIFF/WAVE.
         AIFF, ///< Apple AIFF/AIFF-C (placeholder - not yet decoded).

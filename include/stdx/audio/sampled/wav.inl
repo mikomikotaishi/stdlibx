@@ -84,7 +84,7 @@ namespace stdx::audio::sampled {
      * including WAVE_FORMAT_EXTENSIBLE that unwraps to one of those subformats.
      * @extends AudioInputStream
      */
-    class WavAudioInputStream final: public AudioInputStream {
+    class WavAudioInputStream final : public AudioInputStream {
     private:
         InputFileStream _file;
         Vector<u8> _raw_buf; ///< Reusable scratch - sized lazily on first read().
@@ -122,14 +122,14 @@ namespace stdx::audio::sampled {
                     }
                     break;
                 default:
-                    Ops::unreachable();
+                    System::unreachable();
             }
         }
     public:
         THROWS(UnsupportedAudioFileException)
         explicit WavAudioInputStream(const Path& path) {
             _file.open(path, OpenMode::BINARY);
-            if (!_file) {
+            if (!_file.is_open()) {
                 throw UnsupportedAudioFileException("cannot open WAV file");
             }
 

@@ -216,10 +216,36 @@ namespace stdx::data::csv {
         return CsvParser(text, dialect).parse_document();
     }
 
+    THROWS(IOException, CsvParseException)
+    inline CsvDocument CsvDocument::parse_file(const Path& path, const CsvDialect& dialect) {
+        return parse(StringView(stdx::data::read_file(path)), dialect);
+    }
+
+    THROWS(IOException, CsvParseException)
+    inline CsvDocument CsvDocument::parse(stdx::io::Scanner& scanner, const CsvDialect& dialect) {
+        return parse(StringView(stdx::data::read_scanner(scanner)), dialect);
+    }
+
     inline Optional<CsvDocument> CsvDocument::try_parse(StringView text, const CsvDialect& dialect) noexcept {
         try {
             return CsvParser(text, dialect).parse_document();
         } catch (const CsvParseException&) {
+            return nullopt;
+        }
+    }
+
+    inline Optional<CsvDocument> CsvDocument::try_parse_file(const Path& path, const CsvDialect& dialect) noexcept {
+        try {
+            return parse(StringView(stdx::data::read_file(path)), dialect);
+        } catch (const Exception&) {
+            return nullopt;
+        }
+    }
+
+    inline Optional<CsvDocument> CsvDocument::try_parse(stdx::io::Scanner& scanner, const CsvDialect& dialect) noexcept {
+        try {
+            return parse(StringView(stdx::data::read_scanner(scanner)), dialect);
+        } catch (const Exception&) {
             return nullopt;
         }
     }

@@ -12,7 +12,7 @@ export namespace stdx::audio {
      * @brief Base class for failures in the audio subsystem.
      * @extends IOException
      */
-    class AudioException: public IOException {
+    class AudioException : public IOException {
     public:
         using IOException::IOException;
     };
@@ -22,7 +22,7 @@ export namespace stdx::audio {
      * @brief Thrown when a requested AudioFormat cannot be honored by a device.
      * @extends AudioException
      */
-    class UnsupportedAudioFormatException: public AudioException {
+    class UnsupportedAudioFormatException : public AudioException {
     public:
         using AudioException::AudioException;
     };
@@ -32,7 +32,7 @@ export namespace stdx::audio {
      * @brief Thrown when the requested audio device cannot be opened.
      * @extends AudioException
      */
-    class AudioDeviceNotAvailableException: public AudioException {
+    class AudioDeviceNotAvailableException : public AudioException {
     public:
         using AudioException::AudioException;
     };
@@ -46,7 +46,7 @@ export namespace stdx::audio {
          * @brief Thrown when a sampled Line cannot be opened or started.
          * @extends AudioException
          */
-        class LineUnavailableException: public AudioException {
+        class LineUnavailableException : public AudioException {
         public:
             using AudioException::AudioException;
         };
@@ -58,7 +58,7 @@ export namespace stdx::audio {
          * built-in decoders don't support.
          * @extends AudioException
          */
-        class UnsupportedAudioFileException: public AudioException {
+        class UnsupportedAudioFileException : public AudioException {
         public:
             using AudioException::AudioException;
         };
@@ -73,7 +73,7 @@ export namespace stdx::audio {
          * @brief Base class for MIDI subsystem failures.
          * @extends AudioException
          */
-        class MidiException: public AudioException {
+        class MidiException : public AudioException {
         public:
             using AudioException::AudioException;
         };
@@ -83,7 +83,7 @@ export namespace stdx::audio {
          * @brief Thrown when a MidiMessage / Sequence is malformed.
          * @extends MidiException
          */
-        class InvalidMidiDataException: public MidiException {
+        class InvalidMidiDataException : public MidiException {
         public:
             using MidiException::MidiException;
         };

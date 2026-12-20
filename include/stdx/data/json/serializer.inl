@@ -19,7 +19,7 @@ namespace stdx::data::json {
      */
     inline void write_escaped_string(StringView s, String& out) {
         out += '"';
-        for (const char c: s) {
+        for (const char c : s) {
             switch (c) {
                 case '"':
                     out += "\\\"";
@@ -129,7 +129,7 @@ namespace stdx::data::json {
                 }
                 out += '[';
                 bool first = true;
-                for (const Json& element: arr) {
+                for (const Json& element : arr) {
                     if (!first) {
                         out += ',';
                     }
@@ -167,6 +167,10 @@ namespace stdx::data::json {
     }
 
     // Definitions of the serialization entry points declared in value.inl.
+
+    inline void Json::write_file(const Path& path) const {
+        ::stdx::data::write_file(path, dump());
+    }
 
     inline String Json::to_string() const {
         String out;

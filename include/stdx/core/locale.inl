@@ -19,7 +19,7 @@ export namespace stdx::core {
      * std::locale delegates to the host's installed locale database: a name
      * such as "ja_JP" only constructs if the platform actually has it.
      */
-    class LocaleException: public RuntimeException {
+    class LocaleException : public RuntimeException {
     public:
         using RuntimeException::RuntimeException;
     };

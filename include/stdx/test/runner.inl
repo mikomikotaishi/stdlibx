@@ -230,7 +230,7 @@ namespace stdx::test {
             return false;
         }
         if (!options.tag.empty()) {
-            for (StringView tag: test.tags) {
+            for (StringView tag : test.tags) {
                 if (tag == options.tag) {
                     return true;
                 }
@@ -525,8 +525,8 @@ namespace stdx::test {
         const Options options = parse_options(args);
         Context::context().color(options.color);
         if (options.list) {
-            for (const Suite& suite: suites) {
-                for (const Test& test: suite.tests) {
+            for (const Suite& suite : suites) {
+                for (const Test& test : suite.tests) {
                     System::out.println("{}", test.name);
                 }
             }
@@ -534,9 +534,9 @@ namespace stdx::test {
         }
         Tally tally;
         const u64 start = System::nano_time();
-        for (const Suite& suite: suites) {
+        for (const Suite& suite : suites) {
             bool any = false;
-            for (const Test& test: suite.tests) {
+            for (const Test& test : suite.tests) {
                 if (selected(test, options)) {
                     any = true;
                     break;
@@ -545,7 +545,7 @@ namespace stdx::test {
             if (any && suite.before_all != nullptr) {
                 suite.before_all();
             }
-            for (const Test& test: suite.tests) {
+            for (const Test& test : suite.tests) {
                 if (selected(test, options)) {
                     run_one(test, suite, options, tally);
                 }

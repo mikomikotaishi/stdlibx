@@ -14,7 +14,7 @@ namespace stdx::audio::sampled {
     [[nodiscard]]
     inline AudioFileType sniff_audio_file_type(const Path& path) noexcept {
         InputFileStream f{path, OpenMode::BINARY};
-        if (!f) {
+        if (!f.is_open()) {
             return AudioFileType::UNKNOWN;
         }
         u8 magic[12]{};
@@ -75,6 +75,6 @@ export namespace stdx::audio::sampled {
                     "unrecognized audio file container"
                 );
         }
-        Ops::unreachable();
+        System::unreachable();
     }
 }

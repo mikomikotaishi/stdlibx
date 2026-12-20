@@ -55,9 +55,9 @@ bool same_weekday(Weekday actual, Weekday::Self expected) noexcept {
 }
 
 void test_iso_chronology() {
-    IsoDate today = IsoChronology::date_now();
-    expect(today.length_of_month() >= 28 && today.length_of_month() <= 31, "ISO month length in [28, 31]");
-    expect(today.length_of_year() == 365 || today.length_of_year() == 366, "ISO year length is 365 or 366");
+    IsoDate today = IsoChronology::today();
+    expect(today.days_in_month() >= 28 && today.days_in_month() <= 31, "ISO month length in [28, 31]");
+    expect(today.days_in_year() == 365 || today.days_in_year() == 366, "ISO year length is 365 or 366");
 
     IsoDate y2k = IsoChronology::of(2000, 2, 29);
     expect(y2k.is_leap_year(), "2000 is a leap year");
@@ -129,9 +129,9 @@ void test_julian_chronology() {
 }
 
 void test_hijrah_chronology() {
-    HijrahDate today = HijrahChronology::date_now();
-    expect(today.length_of_month() == 29 || today.length_of_month() == 30, "Hijrah month length is 29 or 30");
-    expect(today.length_of_year() == 354 || today.length_of_year() == 355, "Hijrah year length is 354 or 355");
+    HijrahDate today = HijrahChronology::today();
+    expect(today.days_in_month() == 29 || today.days_in_month() == 30, "Hijrah month length is 29 or 30");
+    expect(today.days_in_year() == 354 || today.days_in_year() == 355, "Hijrah year length is 354 or 355");
 
     HijrahDate hijrah_epoch = HijrahChronology::of(1, 1, 1);
     expect_eq(
@@ -178,9 +178,9 @@ void test_japanese_chronology() {
 }
 
 void test_hebrew_chronology() {
-    HebrewDate today = HebrewChronology::date_now();
-    expect(today.length_of_month() == 29 || today.length_of_month() == 30, "Hebrew month length is 29 or 30");
-    const i32 year_length = today.length_of_year();
+    HebrewDate today = HebrewChronology::today();
+    expect(today.days_in_month() == 29 || today.days_in_month() == 30, "Hebrew month length is 29 or 30");
+    const i32 year_length = today.days_in_year();
     expect(
         year_length == 353 || year_length == 354 || year_length == 355
         || year_length == 383 || year_length == 384 || year_length == 385,
@@ -216,7 +216,7 @@ void test_hebrew_chronology() {
 }
 
 void test_minguo_chronology() {
-    MinguoDate today = MinguoChronology::date_now();
+    MinguoDate today = MinguoChronology::today();
     expect(today.to_iso().to_epoch_day() == today.to_epoch_day(), "Minguo today->ISO preserves the day");
 
     MinguoDate roc1 = MinguoChronology::of(1, 1, 1);
@@ -229,7 +229,7 @@ void test_minguo_chronology() {
 }
 
 void test_thai_buddhist_chronology() {
-    ThaiBuddhistDate today = ThaiBuddhistChronology::date_now();
+    ThaiBuddhistDate today = ThaiBuddhistChronology::today();
     expect(today.to_iso().to_epoch_day() == today.to_epoch_day(), "Thai Buddhist today->ISO preserves the day");
 
     ThaiBuddhistDate be2500 = ThaiBuddhistChronology::of(ThaiBuddhistEra::BE, 2500, 1, 1);
@@ -239,7 +239,7 @@ void test_thai_buddhist_chronology() {
 }
 
 void test_chinese_chronology() {
-    ChineseDate today = ChineseChronology::date_now();
+    ChineseDate today = ChineseChronology::today();
     ChineseDateComponents full = ChineseChronology::from_epoch_day_full(today.to_epoch_day());
     expect(full.month >= 1 && full.month <= 12, "Chinese month in [1, 12]");
     expect(full.day >= 1 && full.day <= 30, "Chinese day in [1, 30]");
@@ -330,8 +330,8 @@ void test_date_ordering() {
 
 void test_date_arithmetic() {
     IsoDate start = IsoChronology::of(2024, 1, 1);
-    IsoDate later = start.plus_days(100);
-    IsoDate earlier = start.minus_days(30);
+    IsoDate later = start.add_days(100);
+    IsoDate earlier = start.subtract_days(30);
 
     expect_eq(later, IsoChronology::of(2024, 4, 10), "2024-01-01 + 100 days is 2024-04-10");
     expect_eq(earlier, IsoChronology::of(2023, 12, 2), "2024-01-01 - 30 days is 2023-12-02");
@@ -340,7 +340,7 @@ void test_date_arithmetic() {
     IsoDate a = IsoChronology::of(2024, 6, 15);
     HijrahDate b = a.to<HijrahChronology>();
     expect(a == b, "an ISO date equals its Hijrah conversion (same instant)");
-    expect(a.to_epoch_day() < b.plus_days(1).to_epoch_day(), "ISO date precedes its Hijrah conversion + 1 day");
+    expect(a.to_epoch_day() < b.add_days(1).to_epoch_day(), "ISO date precedes its Hijrah conversion + 1 day");
 }
 
 void test_operator_slash() {

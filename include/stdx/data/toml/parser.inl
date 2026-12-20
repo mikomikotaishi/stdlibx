@@ -1,5 +1,16 @@
 #pragma once
 
+using stdx::fs::Path;
+using stdx::io::IOException;
+using stdx::io::Scanner;
+using stdx::time::Day;
+using stdx::time::Hours;
+using stdx::time::Minutes;
+using stdx::time::Month;
+using stdx::time::Nanoseconds;
+using stdx::time::Seconds;
+using stdx::time::Year;
+
 /**
  * @namespace stdx::data::toml
  * @brief TOML parsing, construction, and serialization (TOML v1.0.0).
@@ -67,9 +78,15 @@ namespace stdx::data::toml {
 
         [[nodiscard]]
         static Optional<u8> hex_value(char c) noexcept {
-            if (c >= '0' && c <= '9') return static_cast<u8>(c - '0');
-            if (c >= 'a' && c <= 'f') return static_cast<u8>(c - 'a' + 10);
-            if (c >= 'A' && c <= 'F') return static_cast<u8>(c - 'A' + 10);
+            if (c >= '0' && c <= '9') {
+                return static_cast<u8>(c - '0');
+            }
+            if (c >= 'a' && c <= 'f') {
+                return static_cast<u8>(c - 'a' + 10);
+            }
+            if (c >= 'A' && c <= 'F') {
+                return static_cast<u8>(c - 'A' + 10);
+            }
             return nullopt;
         }
 
@@ -259,7 +276,9 @@ namespace stdx::data::toml {
         THROWS(TomlParseException)
         [[nodiscard]]
         String parse_multiline_basic_string() {
-            advance(); advance(); advance(); // """
+            advance();
+            advance();
+            advance(); // """
             // A newline immediately after the opening delimiter is trimmed.
             consume_newline();
             String out;
@@ -318,7 +337,9 @@ namespace stdx::data::toml {
                     fail("unterminated multiline literal string");
                 }
                 if (peek() == '\'' && peek(1) == '\'' && peek(2) == '\'') {
-                    advance(); advance(); advance();
+                    advance();
+                    advance();
+                    advance();
                     return out;
                 }
                 out += advance();
@@ -417,7 +438,7 @@ namespace stdx::data::toml {
 
         THROWS(TomlParseException)
         void expect_word(StringView word) {
-            for (const char expected: word) {
+            for (const char expected : word) {
                 if (at_end() || peek() != expected) {
                     fail(Ops::fmt("expected '{}'", word));
                 }
@@ -495,7 +516,7 @@ namespace stdx::data::toml {
             // just remove them, relying on from_chars to reject malformed runs).
             String digits;
             digits.reserve(token.size());
-            for (const char c: token) {
+            for (const char c : token) {
                 if (c != '_') {
                     digits += c;
                 }
@@ -507,8 +528,8 @@ namespace stdx::data::toml {
                 const int base = s[1] == 'x' ? 16 : (s[1] == 'o' ? 8 : 2);
                 const StringView body = s.substr(2);
                 i64 value = 0;
-                const auto result = std::from_chars(body.data(), body.data() + body.size(), value, base);
-                if (result.ec != std::errc() || result.ptr != body.data() + body.size()) {
+                const auto [ptr, ec] = std::from_chars(body.data(), body.data() + body.size(), value, base);
+                if (ec != std::errc() || ptr != body.data() + body.size()) {
                     fail(Ops::fmt("invalid based integer '{}'", token));
                 }
                 return Toml(value);
@@ -520,16 +541,16 @@ namespace stdx::data::toml {
 
             if (!is_float) {
                 i64 value = 0;
-                const auto result = std::from_chars(s.data(), s.data() + s.size(), value);
-                if (result.ec == std::errc() && result.ptr == s.data() + s.size()) {
+                const auto [ptr, ec] = stdx::text::from_chars(s.data(), s.data() + s.size(), value);
+                if (ec == Errc::SUCCESS && ptr == s.data() + s.size()) {
                     return Toml(value);
                 }
                 // Fall through to float on overflow.
             }
 
             f64 number = 0;
-            const auto result = std::from_chars(s.data(), s.data() + s.size(), number);
-            if (result.ec != std::errc() || result.ptr != s.data() + s.size()) {
+            const auto [ptr, ec] = stdx::text::from_chars(s.data(), s.data() + s.size(), number);
+            if (ec != Errc::SUCCESS || ptr != s.data() + s.size()) {
                 fail(Ops::fmt("invalid number '{}'", token));
             }
             return Toml(number);
@@ -577,10 +598,7 @@ namespace stdx::data::toml {
                     ++i;
                 }
             }
-            using stdx::time::Hours;
-            using stdx::time::Nanoseconds;
-            const Nanoseconds total = Hours(hour) + Minutes(minute)
-                + stdx::time::Seconds(second) + Nanoseconds(nanos);
+            const Nanoseconds total = Hours(hour) + Minutes(minute) + Seconds(second) + Nanoseconds(nanos);
             return TomlLocalTime(total);
         }
 
@@ -598,10 +616,7 @@ namespace stdx::data::toml {
             }
             ++i;
             const i64 day = read_int_field(s, i, 2);
-            using stdx::time::Day;
-            using stdx::time::Month;
-            using stdx::time::Year;
-            return TomlLocalDate{
+            return TomlLocalDate {
                 Year(static_cast<int>(year)) / Month(static_cast<unsigned>(month)) / Day(static_cast<unsigned>(day))
             };
         }
@@ -609,7 +624,7 @@ namespace stdx::data::toml {
         THROWS(TomlParseException)
         [[nodiscard]]
         Toml parse_datetime(StringView token) {
-            usize i = 0;
+            usize i = 0uz;
             // Time-only: starts HH:MM:SS.
             if (token.size() >= 3 && token[2] == ':') {
                 return Toml(parse_time_fields(token, i));
@@ -628,7 +643,7 @@ namespace stdx::data::toml {
                 return Toml(TomlLocalDateTime{date, time});
             }
             // Offset: 'Z' or (+|-)HH:MM.
-            Minutes offset{0};
+            Minutes offset = 0min;
             if (token[i] == 'Z' || token[i] == 'z') {
                 ++i;
             } else if (token[i] == '+' || token[i] == '-') {
@@ -645,7 +660,15 @@ namespace stdx::data::toml {
             } else {
                 fail("malformed date-time offset");
             }
-            return Toml(TomlOffsetDateTime{TomlLocalDateTime{date, time}, offset});
+            return Toml(
+                TomlOffsetDateTime{
+                    .datetime = TomlLocalDateTime{
+                        .date = date,
+                        .time = time
+                    },
+                    .offset = offset,
+                }
+            );
         }
 
         // --- Arrays and inline tables ---
@@ -777,8 +800,7 @@ namespace stdx::data::toml {
                     current = &current->find(path[k])->as_table();
                 } else if (next->is_table()) {
                     current = &next->as_table();
-                } else if (next->is_array() && !next->as_array().empty()
-                    && next->as_array().back().is_table()) {
+                } else if (next->is_array() && !next->as_array().empty() && next->as_array().back().is_table()) {
                     // Descend into the most recent element of an array-of-tables.
                     current = &next->as_array().back().as_table();
                 } else {
@@ -889,10 +911,36 @@ namespace stdx::data::toml {
         return TomlParser(text).parse_document();
     }
 
+    THROWS(IOException, TomlParseException)
+    inline Toml Toml::parse_file(const Path& path) {
+        return parse(StringView(stdx::data::read_file(path)));
+    }
+
+    THROWS(IOException, TomlParseException)
+    inline Toml Toml::parse(Scanner& scanner) {
+        return parse(StringView(stdx::data::read_scanner(scanner)));
+    }
+
     inline Optional<Toml> Toml::try_parse(StringView text) noexcept {
         try {
             return TomlParser(text).parse_document();
         } catch (const TomlParseException&) {
+            return nullopt;
+        }
+    }
+
+    inline Optional<Toml> Toml::try_parse_file(const Path& path) noexcept {
+        try {
+            return parse(StringView(stdx::data::read_file(path)));
+        } catch (const Exception&) {
+            return nullopt;
+        }
+    }
+
+    inline Optional<Toml> Toml::try_parse(Scanner& scanner) noexcept {
+        try {
+            return parse(StringView(stdx::data::read_scanner(scanner)));
+        } catch (const Exception&) {
             return nullopt;
         }
     }

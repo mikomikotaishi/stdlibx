@@ -22,7 +22,7 @@ namespace stdx::core {
      * carries a Throws naming at least one exception type.
      * @extends Exception
      */
-    export class InvalidThrowsAnnotationException: public Exception {
+    export class InvalidThrowsAnnotationException : public Exception {
     private:
         String _msg; ///< The human-readable diagnostic message.
         Info _about; ///< The reflection of the function or call operator that is decorated with a Throws.
@@ -84,7 +84,7 @@ namespace stdx::core {
      * @param value The reflection to append if not already present.
      */
     consteval void add_unique(Vector<Info>& out, Info value) {
-        for (const Info existing: out) {
+        for (const Info existing : out) {
             if (existing == value) {
                 return;
             }
@@ -105,7 +105,7 @@ namespace stdx::core {
         if (!reflect::is_class_type(clazz) || reflect::is_union_type(clazz)) {
             return result;
         }
-        for (const Info m: reflect::members_of(clazz, AccessContext::unchecked())) {
+        for (const Info m : reflect::members_of(clazz, AccessContext::unchecked())) {
             if (
                 reflect::is_function(m) &&
                 reflect::is_operator_function(m) &&
@@ -137,7 +137,7 @@ namespace stdx::core {
     consteval void collect_annotation_throws(Vector<Info>& out) {
         using Annotated = RemoveConstVolatileReferenceType<typename [:reflect::type_of(Ann):]>;
         if constexpr (IsThrows<Annotated>) {
-            for (const Info e: throws_pack_infos(Annotated{})) {
+            for (const Info e : throws_pack_infos(Annotated{})) {
                 add_unique(out, e);
             }
         }
@@ -161,22 +161,22 @@ namespace stdx::core {
     consteval Vector<Info> collect_thrown_infos() {
         Vector<Info> result;
         if constexpr (reflect::is_function(Fn)) {
-            template for (constexpr Info ann: reflect::define_static_array(reflect::annotations_of(Fn))) {
+            template for (constexpr Info ann : reflect::define_static_array(reflect::annotations_of(Fn))) {
                 collect_annotation_throws<ann>(result);
             }
             if (reflect::is_noexcept(Fn) && !result.empty()) {
                 throw InvalidThrowsAnnotationException("noexcept function annotated with a non-empty Throws", Fn);
             }
         } else {
-            template for (constexpr Info op: reflect::define_static_array(call_operators_of(Fn))) {
+            template for (constexpr Info op : reflect::define_static_array(call_operators_of(Fn))) {
                 Vector<Info> op_throws;
-                template for (constexpr Info ann: reflect::define_static_array(reflect::annotations_of(op))) {
+                template for (constexpr Info ann : reflect::define_static_array(reflect::annotations_of(op))) {
                     collect_annotation_throws<ann>(op_throws);
                 }
                 if (reflect::is_noexcept(op) && !op_throws.empty()) {
                     throw InvalidThrowsAnnotationException("noexcept call operator annotated with a non-empty Throws", op);
                 }
-                for (const Info e: op_throws) {
+                for (const Info e : op_throws) {
                     add_unique(result, e);
                 }
             }

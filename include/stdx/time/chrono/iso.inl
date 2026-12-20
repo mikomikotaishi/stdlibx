@@ -21,7 +21,7 @@ export namespace stdx::time::chrono {
          * @enum Era
          * @brief ISO calendar era (BCE / CE).
          */
-        enum class Era: i32 {
+        enum class Era : i32 {
             BCE = 0, ///< Before Common Era (proleptic years <= 0)
             CE = 1, ///< Common Era (proleptic years >= 1)
         };
@@ -233,7 +233,7 @@ export namespace stdx::time::chrono {
                 case DateTextLength::NARROW:
                     return era == Era::CE ? "C" : "B";
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -274,7 +274,7 @@ export namespace stdx::time::chrono {
                 case DateTextLength::NARROW:
                     return NARROW_NAMES[idx];
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -382,7 +382,7 @@ export namespace stdx::time::chrono {
          * @return Today's date in this chronology.
          */
         [[nodiscard]]
-        static ChronoLocalDate<IsoChronology> date_now() noexcept;
+        static ChronoLocalDate<IsoChronology> today() noexcept;
     };
 
     using IsoDate = ChronoLocalDate<IsoChronology>;
@@ -405,10 +405,10 @@ export namespace stdx::time::chrono {
     }
 
     constexpr IsoDate IsoChronology::date_epoch_day(i64 e) noexcept {
-        return IsoDate::of_epoch_day(e);
+        return IsoDate::from_epoch_day(e);
     }
 
-    inline IsoDate IsoChronology::date_now() noexcept {
+    inline IsoDate IsoChronology::today() noexcept {
         return IsoDate::now();
     }
 }

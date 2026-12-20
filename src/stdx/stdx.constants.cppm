@@ -384,51 +384,85 @@ export namespace stdx {
 
         constexpr auto RAND_MAX = _detail::RandMax;
 
-        class Placeholders final {
+        class At final {
         public:
-            Placeholders() = DELETE_METHOD("Placeholders is a static class and cannot be instantiated.");
+            At() = DELETE_METHOD("At is a static class and cannot be instantiated.");
 
-            static constexpr auto _1 = std::placeholders::_1;
-            static constexpr auto _2 = std::placeholders::_2;
-            static constexpr auto _3 = std::placeholders::_3;
-            static constexpr auto _4 = std::placeholders::_4;
-            static constexpr auto _5 = std::placeholders::_5;
-            static constexpr auto _6 = std::placeholders::_6;
-            static constexpr auto _7 = std::placeholders::_7;
-            static constexpr auto _8 = std::placeholders::_8;
-            static constexpr auto _9 = std::placeholders::_9;
-            static constexpr auto _10 = std::placeholders::_10;
+            using First = decltype(std::placeholders::_1);
+            using Second = decltype(std::placeholders::_2);
+            using Third = decltype(std::placeholders::_3);
+            using Fourth = decltype(std::placeholders::_4);
+            using Fifth = decltype(std::placeholders::_5);
+            using Sixth = decltype(std::placeholders::_6);
+            using Seventh = decltype(std::placeholders::_7);
+            using Eighth = decltype(std::placeholders::_8);
+            using Ninth = decltype(std::placeholders::_9);
+            using Tenth = decltype(std::placeholders::_10);
             #if defined(_MSVC_STL_VERSION) || defined(__GLIBCXX__)
-            static constexpr auto _11 = std::placeholders::_11;
-            static constexpr auto _12 = std::placeholders::_12;
-            static constexpr auto _13 = std::placeholders::_13;
-            static constexpr auto _14 = std::placeholders::_14;
-            static constexpr auto _15 = std::placeholders::_15;
-            static constexpr auto _16 = std::placeholders::_16;
-            static constexpr auto _17 = std::placeholders::_17;
-            static constexpr auto _18 = std::placeholders::_18;
-            static constexpr auto _19 = std::placeholders::_19;
-            static constexpr auto _20 = std::placeholders::_20;
+            using Eleventh = decltype(std::placeholders::_11);
+            using Twelfth = decltype(std::placeholders::_12);
+            using Thirteenth = decltype(std::placeholders::_13);
+            using Fourteenth = decltype(std::placeholders::_14);
+            using Fifteenth = decltype(std::placeholders::_15);
+            using Sixteenth = decltype(std::placeholders::_16);
+            using Seventeenth = decltype(std::placeholders::_17);
+            using Eighteenth = decltype(std::placeholders::_18);
+            using Nineteenth = decltype(std::placeholders::_19);
+            using Twentieth = decltype(std::placeholders::_20);
             #if defined(__GLIBCXX__)
-            static constexpr auto _21 = std::placeholders::_21;
-            static constexpr auto _22 = std::placeholders::_22;
-            static constexpr auto _23 = std::placeholders::_23;
-            static constexpr auto _24 = std::placeholders::_24;
-            static constexpr auto _25 = std::placeholders::_25;
-            static constexpr auto _26 = std::placeholders::_26;
-            static constexpr auto _27 = std::placeholders::_27;
-            static constexpr auto _28 = std::placeholders::_28;
-            static constexpr auto _29 = std::placeholders::_29;
+            using TwentyFirst = decltype(std::placeholders::_21);
+            using TwentySecond = decltype(std::placeholders::_22);
+            using TwentyThird = decltype(std::placeholders::_23);
+            using TwentyFourth = decltype(std::placeholders::_24);
+            using TwentyFifth = decltype(std::placeholders::_25);
+            using TwentySixth = decltype(std::placeholders::_26);
+            using TwentySeventh = decltype(std::placeholders::_27);
+            using TwentyEighth = decltype(std::placeholders::_28);
+            using TwentyNinth = decltype(std::placeholders::_29);
+            #endif
+            #endif
+
+            static constexpr First FIRST = std::placeholders::_1;
+            static constexpr Second SECOND = std::placeholders::_2;
+            static constexpr Third THIRD = std::placeholders::_3;
+            static constexpr Fourth FOURTH = std::placeholders::_4;
+            static constexpr Fifth FIFTH = std::placeholders::_5;
+            static constexpr Sixth SIXTH = std::placeholders::_6;
+            static constexpr Seventh SEVENTH = std::placeholders::_7;
+            static constexpr Eighth EIGHTH = std::placeholders::_8;
+            static constexpr Ninth NINTH = std::placeholders::_9;
+            static constexpr Tenth TENTH = std::placeholders::_10;
+            #if defined(_MSVC_STL_VERSION) || defined(__GLIBCXX__)
+            static constexpr Eleventh ELEVENTH = std::placeholders::_11;
+            static constexpr Twelfth TWELFTH = std::placeholders::_12;
+            static constexpr Thirteenth THIRTEENTH = std::placeholders::_13;
+            static constexpr Fourteenth FOURTEENTH = std::placeholders::_14;
+            static constexpr Fifteenth FIFTEENTH = std::placeholders::_15;
+            static constexpr Sixteenth SIXTEENTH = std::placeholders::_16;
+            static constexpr Seventeenth SEVENTEENTH = std::placeholders::_17;
+            static constexpr Eighteenth EIGHTEENTH = std::placeholders::_18;
+            static constexpr Nineteenth NINETEENTH = std::placeholders::_19;
+            static constexpr Twentieth TWENTIETH = std::placeholders::_20;
+            #if defined(__GLIBCXX__)
+            static constexpr TwentyFirst TWENTY_FIRST = std::placeholders::_21;
+            static constexpr TwentySecond TWENTY_SECOND = std::placeholders::_22;
+            static constexpr TwentyThird TWENTY_THIRD = std::placeholders::_23;
+            static constexpr TwentyFourth TWENTY_FOURTH = std::placeholders::_24;
+            static constexpr TwentyFifth TWENTY_FIFTH = std::placeholders::_25;
+            static constexpr TwentySixth TWENTY_SIXTH = std::placeholders::_26;
+            static constexpr TwentySeventh TWENTY_SEVENTH = std::placeholders::_27;
+            static constexpr TwentyEighth TWENTY_EIGHTH = std::placeholders::_28;
+            static constexpr TwentyNinth TWENTY_NINTH = std::placeholders::_29;
             #endif
             #endif
         };
     }
 
     /**
-     * @namespace sys
-     * @brief Standard library system operations.
+     * @namespace process
+     * @brief Standard library process managing operations.
      */
-    namespace sys {
+    namespace process {
         constexpr int SIGHUP = _detail::SigHup; ///< Hangup.
         constexpr int SIGINT = _detail::SigInt; ///< Interactive attention signal.
         constexpr int SIGQUIT = _detail::SigQuit; ///< Quit.
@@ -523,13 +557,13 @@ export namespace stdx::io {
     constexpr auto TMP_MAX = _detail::TmpMax;
     constexpr auto L_tmpnam = _detail::Ltmpnam;
 
-    using CFilePosition = ::fpos_t;
+    using Fpos = ::fpos_t;
     #ifdef __GLIBC__
-    using CFilePosition64 = ::fpos64_t;
+    using Fpos64 = ::fpos64_t;
     #else
     // `fpos64_t` is a glibc large-file-support extension; on macOS, the BSDs and
     // Windows `fpos_t` is already 64-bit, so there is no distinct 64-bit type.
-    using CFilePosition64 = ::fpos_t;
+    using Fpos64 = ::fpos_t;
     #endif
 
     FILE* popen(const char* command, const char* mode) noexcept {

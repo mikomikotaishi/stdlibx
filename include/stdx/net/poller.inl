@@ -16,7 +16,7 @@ export namespace stdx::net {
      * operating system's readiness mechanism fails, as opposed to a failure on any one
      * of the descriptors registered with it.
      */
-    class PollerException: public IOException {
+    class PollerException : public IOException {
     public:
         using IOException::IOException;
     };
@@ -29,7 +29,7 @@ export namespace stdx::net {
      * every backend delivers them whether or not they were asked for, so an
      * interest in them would be a promise the interface cannot keep either way.
      */
-    enum class Interest: u8 {
+    enum class Interest : u8 {
         READ = 1, ///< Report when the descriptor has data, a pending connection, or end-of-stream.
         WRITE = 2, ///< Report when the descriptor can accept bytes, or a connect has settled.
         READ_WRITE = 3, ///< Report both.
@@ -106,7 +106,7 @@ namespace stdx::net {
             case Interest::READ_WRITE:
                 return static_cast<i16>(win32::POLLRDNORM | win32::POLLWRNORM);
         }
-        Ops::unreachable();
+        System::unreachable();
     }
     #elifdef __linux__
     /**
@@ -142,7 +142,7 @@ namespace stdx::net {
             case Interest::READ_WRITE:
                 return EPOLL_READ_FLAGS | EPOLL_WRITE_FLAGS;
         }
-        Ops::unreachable();
+        System::unreachable();
     }
     #elifdef __APPLE__
     /**
@@ -410,7 +410,7 @@ export namespace stdx::net {
          */
         [[nodiscard]]
         Registration* find_registration(NativeHandle handle) noexcept {
-            for (Registration& entry: _registrations) {
+            for (Registration& entry : _registrations) {
                 if (entry.handle == handle) {
                     return &entry;
                 }
@@ -551,7 +551,7 @@ export namespace stdx::net {
         void collect(i32 milliseconds) {
             _native.clear();
             _native.reserve(_registrations.size() + 1);
-            for (const Registration& entry: _registrations) {
+            for (const Registration& entry : _registrations) {
                 _native.push_back(NativeEvent{
                     .fd = entry.handle,
                     .events = poll_flags(entry.interest),
@@ -804,7 +804,7 @@ export namespace stdx::net {
          */
         [[nodiscard]]
         Registration* find_registration(NativeHandle handle) noexcept {
-            for (Registration& entry: _registrations) {
+            for (Registration& entry : _registrations) {
                 if (entry.handle == handle) {
                     return &entry;
                 }

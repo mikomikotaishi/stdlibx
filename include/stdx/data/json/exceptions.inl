@@ -15,7 +15,7 @@ export namespace stdx::data::json {
      * @ref JsonParseException or @ref JsonTypeException instead, both of which
      * are catchable as a JsonException.
      */
-    class JsonException: public Exception {
+    class JsonException : public Exception {
     private:
         String _msg; ///< The human-readable description of the error.
     public:
@@ -39,7 +39,7 @@ export namespace stdx::data::json {
      * the position; @ref line and @ref column expose it numerically for
      * callers that want to format their own.
      */
-    class JsonParseException: public JsonException {
+    class JsonParseException : public JsonException {
     private:
         usize _line; ///< The 1-based line of the failure.
         usize _column; ///< The 1-based column of the failure.
@@ -78,7 +78,7 @@ export namespace stdx::data::json {
      * counterparts (@ref Json::as, @ref Json::value, @ref Json::try_parse)
      * never raise this; they report the mismatch in their return type instead.
      */
-    class JsonTypeException: public JsonException {
+    class JsonTypeException : public JsonException {
     public:
         using JsonException::JsonException;
     };
@@ -95,7 +95,7 @@ export namespace stdx::data::json {
      * The non-throwing @ref JsonPointer::try_parse and @ref Json::find report
      * those same conditions through their return type instead.
      */
-    class JsonPointerException: public JsonException {
+    class JsonPointerException : public JsonException {
     public:
         using JsonException::JsonException;
     };

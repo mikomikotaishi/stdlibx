@@ -12,7 +12,7 @@ export namespace stdx::sql {
      * Represents errors that occur during SQL database operations, including
      * SQLSTATE codes and native error codes from the database.
      */
-    class SQLException: public Exception {
+    class SQLException : public Exception {
     private:
         String _msg;
         String _state;
@@ -113,7 +113,7 @@ export namespace stdx::sql {
      * timeouts, deadlocks, or temporary resource unavailability. Retrying the
      * operation may succeed.
      */
-    class SQLTransientException: public SQLException {
+    class SQLTransientException : public SQLException {
     public:
         using SQLException::SQLException;
     };
@@ -126,7 +126,7 @@ export namespace stdx::sql {
      * errors, constraint violations, or invalid operations. Retrying the
      * operation will not succeed.
      */
-    class SQLNonTransientException: public SQLException {
+    class SQLNonTransientException : public SQLException {
     public:
         using SQLException::SQLException;
     };

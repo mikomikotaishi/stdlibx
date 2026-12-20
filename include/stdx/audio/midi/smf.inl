@@ -218,7 +218,7 @@ export namespace stdx::audio::midi {
     THROWS(InvalidMidiDataException)
     inline UniquePointer<Sequence> parse_smf(const Path& path) {
         InputFileStream f{path, OpenMode::BINARY};
-        if (!f) {
+        if (!f.is_open()) {
             throw InvalidMidiDataException("SMF: cannot open file");
         }
 

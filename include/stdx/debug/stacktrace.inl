@@ -8,8 +8,8 @@ export namespace stdx::debug {
     #ifdef __cpp_lib_stacktrace
     using StackTraceEntry = std::stacktrace_entry;
 
-    template <typename Allocator>
-    using BasicStackTrace = std::basic_stacktrace<Allocator>;
+    template <typename Alloc>
+    using BasicStackTrace = std::basic_stacktrace<Alloc>;
 
     using StackTrace = std::stacktrace;
     #endif

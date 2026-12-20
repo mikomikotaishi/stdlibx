@@ -7,22 +7,14 @@ using stdx::meta::IsLvalueReferenceValue;
 using stdx::meta::IsPointerValue;
 using stdx::meta::RemoveConstVolatileReferenceType;
 using stdx::meta::RemoveReferenceType;
-using stdx::ranges::Begin;
-using stdx::ranges::End;
-using stdx::ranges::EmptyView;
-using stdx::ranges::ForwardRange;
-using stdx::ranges::RangeDifference;
-using stdx::ranges::RangeValue;
-using stdx::ranges::Subrange;
-using stdx::ranges::ViewableRange;
 
 using namespace stdx::ranges::views;
 
 /**
- * @namespace stdx::linq
- * @brief Standard library extension LINQ libraries.
+ * @namespace stdx::ranges
+ * @brief Standard library ranges operations.
  */
-namespace stdx::linq {
+export namespace stdx::ranges {
     /**
      * @concept Filterable
      * @brief Concept that checks if Filter can be applied to the range.
@@ -233,10 +225,10 @@ namespace stdx::linq {
 }
 
 /**
- * @namespace stdx::linq
- * @brief Standard library extension LINQ libraries.
+ * @namespace stdx::ranges
+ * @brief Standard library ranges operations.
  */
-export namespace stdx::linq {
+export namespace stdx::ranges {
     /**
      * @class Query
      * @brief Class for representing LINQ-like queries of collection types.
@@ -284,7 +276,7 @@ export namespace stdx::linq {
          * @return A Query representing the filtered range.
          */
         [[nodiscard]]
-        constexpr auto where(Filterable<Ran> auto&& pred) noexcept {
+        constexpr auto filter(Filterable<Ran> auto&& pred) noexcept {
             return Query<decltype(Filter(_range, Ops::forward<decltype(pred)>(pred)))>(
                 Filter(_range, Ops::forward<decltype(pred)>(pred))
             );
@@ -296,7 +288,7 @@ export namespace stdx::linq {
          * @return A Query representing the transformed range.
          */
         [[nodiscard]]
-        constexpr auto select(Transformable<Ran> auto&& func) noexcept {
+        constexpr auto transform(Transformable<Ran> auto&& func) noexcept {
             return Query<decltype(Transform(_range, Ops::forward<decltype(func)>(func)))>(
                 Transform(_range, Ops::forward<decltype(func)>(func))
             );
@@ -313,7 +305,7 @@ export namespace stdx::linq {
         template <Transformable<Ran> Func>
             requires requires (Ran& r, Func&& f) { Join(Transform(r, Ops::forward<Func>(f))); }
         [[nodiscard]]
-        constexpr auto select_many(Func&& func) noexcept {
+        constexpr auto join_transform(Func&& func) noexcept {
             return Query<decltype(Join(Transform(_range, Ops::forward<Func>(func))))>(
                 Join(Transform(_range, Ops::forward<Func>(func)))
             );
@@ -360,7 +352,7 @@ export namespace stdx::linq {
          * @return A Query representing the range after skipping.
          */
         [[nodiscard]]
-        constexpr auto skip(RangeDifference<Ran> n) noexcept {
+        constexpr auto drop(RangeDifference<Ran> n) noexcept {
             return Query<decltype(Drop(_range, n))>(Drop(_range, n));
         }
 
@@ -372,7 +364,7 @@ export namespace stdx::linq {
          */
         template <typename Pred>
         [[nodiscard]]
-        constexpr auto skip_while(Pred&& pred) noexcept {
+        constexpr auto drop_while(Pred&& pred) noexcept {
             return Query<decltype(DropWhile(_range, Ops::forward<Pred>(pred)))>(
                 DropWhile(_range, Ops::forward<Pred>(pred))
             );
@@ -468,7 +460,7 @@ export namespace stdx::linq {
          * @return A Query of sliding windows (sub-ranges).
          *
          * Constrained (and a member template) so that Query remains instantiable
-         * over input-only ranges - e.g. the join produced by select_many - for which
+         * over input-only ranges - e.g. the join produced by join_transform - for which
          * Slide (which needs a forward range) is simply unavailable rather than a
          * hard error.
          */
@@ -512,13 +504,12 @@ export namespace stdx::linq {
         }
 
         /**
-         * @brief Flattens a range of ranges into a single range.
+         * @brief Joins (flattens) a range of ranges into a single range.
          * @return A Query representing the flattened range.
          */
-        template <typename R = Ran>
-            requires Joinable<R>
+        template <Joinable R = Ran>
         [[nodiscard]]
-        constexpr auto flatten() noexcept {
+        constexpr auto join() noexcept {
             return Query<decltype(Join(_range))>(Join(_range));
         }
 
@@ -581,7 +572,7 @@ export namespace stdx::linq {
         [[nodiscard]]
         constexpr Query<Collection> concat(Other&& other) noexcept {
             Collection temp(begin(), end());
-            for (auto&& elem: other) {
+            for (auto&& elem : other) {
                 temp.push_back(Ops::forward<decltype(elem)>(elem));
             }
             return Query<Collection>(Ops::move(temp));
@@ -799,7 +790,7 @@ export namespace stdx::linq {
         THROWS(InvalidOperationException)
         constexpr RangeValue<Ran> single(Pred&& pred) const {
             Optional<RangeValue<Ran>> found;
-            for (auto&& elem: _range) {
+            for (auto&& elem : _range) {
                 if (pred(elem)) {
                     if (found.has_value()) {
                         throw InvalidOperationException("More than one element matches predicate in range.");
@@ -824,7 +815,7 @@ export namespace stdx::linq {
         [[nodiscard]]
         constexpr RangeValue<Ran> single(Pred&& pred, RangeValue<Ran> default_value) const noexcept {
             Optional<RangeValue<Ran>> found;
-            for (auto&& elem: _range) {
+            for (auto&& elem : _range) {
                 if (pred(elem)) {
                     if (found.has_value()) {
                         return default_value;
@@ -847,8 +838,7 @@ export namespace stdx::linq {
          * @param func The binary function (accumulator, element) -> accumulator.
          * @return The final accumulated value.
          */
-        template <typename Init, typename Func>
-            requires Foldable<Ran, Init, Func>
+        template <typename Init, Foldable<Ran, Init> Func>
         [[nodiscard]]
         constexpr auto aggregate(Init&& init, Func&& func) const noexcept {
             return stdx::ranges::fold_left(_range, Ops::forward<Init>(init), Ops::forward<Func>(func));
@@ -913,7 +903,7 @@ export namespace stdx::linq {
         [[nodiscard]]
         constexpr Collection to() {
             Collection result;
-            for (auto&& elem: _range) {
+            for (auto&& elem : _range) {
                 result.push_back(Ops::forward<decltype(elem)>(elem));
             }
             return result;
@@ -929,7 +919,7 @@ export namespace stdx::linq {
         [[nodiscard]]
         constexpr Collection<RangeValue<Ran>> to() {
             Collection<RangeValue<Ran>> result;
-            for (auto&& elem: _range) {
+            for (auto&& elem : _range) {
                 result.push_back(Ops::forward<decltype(elem)>(elem));
             }
             return result;

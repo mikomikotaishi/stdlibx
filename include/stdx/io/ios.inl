@@ -178,7 +178,7 @@ export namespace stdx::io {
      * 
      * The InterruptedIOException class is used to represent an exception that occurs when an I/O operation is interrupted.
      */
-    class InterruptedIOException: public IOException {
+    class InterruptedIOException : public IOException {
     public:
         using IOException::IOException;
     };

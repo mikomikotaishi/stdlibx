@@ -20,7 +20,7 @@ export namespace stdx::sql {
      * error. The library therefore writes these modes only for drivers whose
      * spelling it knows, and refuses rather than guessing for the rest.
      */
-    enum class Encryption: u8 {
+    enum class Encryption : u8 {
         DRIVER_DEFAULT, ///< Write nothing and let the driver decide.
         DISABLED, ///< Do not encrypt the connection.
         TRUSTED, ///< Encrypt, accepting whatever certificate the server offers.
@@ -288,7 +288,7 @@ export namespace stdx::sql {
          */
         [[nodiscard]]
         Optional<StringView> parameter(StringView name) const noexcept {
-            for (const Pair<String, String>& entry: _parameters) {
+            for (const Pair<String, String>& entry : _parameters) {
                 if (entry.first == name) {
                     return StringView(entry.second);
                 }

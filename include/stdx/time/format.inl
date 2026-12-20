@@ -45,7 +45,7 @@ export namespace stdx::time {
             case DateTextLength::NARROW:
                 return NARROW_NAMES[idx];
         }
-        Ops::unreachable();
+        System::unreachable();
     }
 
     /**
@@ -75,7 +75,7 @@ export namespace stdx::time {
          * @enum FieldKind
          * @brief Kind of date/time field encoded by a pattern token.
          */
-        enum class FieldKind: u8 {
+        enum class FieldKind : u8 {
             LITERAL, ///< Verbatim text segment.
             YEAR, ///< Proleptic year ('y').
             MONTH, ///< Month ('M').
@@ -206,7 +206,7 @@ export namespace stdx::time {
         THROWS(DateTimeException)
         String format(const ChronoLocalDate<Chrono>& date) const {
             String out;
-            for (const Token& tok: tokens) {
+            for (const Token& tok : tokens) {
                 switch (tok.kind) {
                     case FieldKind::LITERAL:
                         out += tok.literal;

@@ -17,7 +17,7 @@ export namespace stdx::net {
      * It does not extend IOException (unlike UnknownHostException), as parsing a
      * literal is purely syntactic and never touches the network.
      */
-    class AddressSyntaxException: public InvalidArgumentException {
+    class AddressSyntaxException : public InvalidArgumentException {
     public:
         using InvalidArgumentException::InvalidArgumentException;
     };
@@ -360,7 +360,7 @@ export namespace stdx::net {
                     return nullopt;
                 }
                 u64 value = 0;
-                for (const char c: zone) {
+                for (const char c : zone) {
                     if (c < '0' || c > '9') {
                         return nullopt;
                     }
@@ -405,7 +405,7 @@ export namespace stdx::net {
                     if (!embedded.has_value() || filled + 4 > 16) {
                         return nullopt;
                     }
-                    for (const u8 octet: embedded->octets()) {
+                    for (const u8 octet : embedded->octets()) {
                         bytes[filled++] = octet;
                     }
                     position = s.size();
@@ -507,7 +507,7 @@ export namespace stdx::net {
          */
         [[nodiscard]]
         constexpr bool is_unspecified() const noexcept {
-            for (const u8 byte: _bytes) {
+            for (const u8 byte : _bytes) {
                 if (byte != 0) {
                     return false;
                 }
@@ -714,7 +714,7 @@ export namespace stdx::net {
          * @enum Family
          * @brief The address family of an IPAddress.
          */
-        enum class Family: u8 {
+        enum class Family : u8 {
             IPV4, ///< A 32-bit IPv4 address (RFC 791).
             IPV6, ///< A 128-bit IPv6 address (RFC 4291).
         };
@@ -961,7 +961,7 @@ export namespace stdx::net {
                 return nullopt;
             }
             u32 value = 0;
-            for (const char c: text) {
+            for (const char c : text) {
                 if (c < '0' || c > '9') {
                     return nullopt;
                 }
@@ -1125,7 +1125,7 @@ namespace stdx::core {
         [[nodiscard]]
         usize operator()(const IPv6Address& address) const noexcept {
             usize h = Hash<u32>()(address.scope_id());
-            for (const u8 byte: address.octets()) {
+            for (const u8 byte : address.octets()) {
                 h ^= Hash<u8>()(byte) + 0x9E3779B9 + (h << 6) + (h >> 2);
             }
             return h;
@@ -1156,16 +1156,16 @@ namespace stdx::core {
 }
 
 template <>
-struct stdx::core::hash<IPv4Address>: public Hash<IPv4Address> {};
+struct stdx::core::hash<IPv4Address> : public Hash<IPv4Address> {};
 
 template <>
-struct stdx::core::hash<IPv6Address>: public Hash<IPv6Address> {};
+struct stdx::core::hash<IPv6Address> : public Hash<IPv6Address> {};
 
 template <>
-struct stdx::core::hash<IPAddress>: public Hash<IPAddress> {};
+struct stdx::core::hash<IPAddress> : public Hash<IPAddress> {};
 
 template <>
-struct stdx::core::hash<Endpoint>: public Hash<Endpoint> {};
+struct stdx::core::hash<Endpoint> : public Hash<Endpoint> {};
 
 namespace stdx::fmt {
     template <>
@@ -1234,16 +1234,16 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<IPv4Address>: public Formatter<IPv4Address> {};
+struct stdx::fmt::formatter<IPv4Address> : public Formatter<IPv4Address> {};
 
 template <>
-struct stdx::fmt::formatter<IPv6Address>: public Formatter<IPv6Address> {};
+struct stdx::fmt::formatter<IPv6Address> : public Formatter<IPv6Address> {};
 
 template <>
-struct stdx::fmt::formatter<IPAddress>: public Formatter<IPAddress> {};
+struct stdx::fmt::formatter<IPAddress> : public Formatter<IPAddress> {};
 
 template <>
-struct stdx::fmt::formatter<IPAddress::Family>: public Formatter<IPAddress::Family> {};
+struct stdx::fmt::formatter<IPAddress::Family> : public Formatter<IPAddress::Family> {};
 
 template <>
-struct stdx::fmt::formatter<Endpoint>: public Formatter<Endpoint> {};
+struct stdx::fmt::formatter<Endpoint> : public Formatter<Endpoint> {};

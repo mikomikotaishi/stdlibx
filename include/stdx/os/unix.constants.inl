@@ -654,7 +654,7 @@ export namespace stdx::os::unix {
         inline constexpr i32 TCP_QUICKACK = captured::TCP_QUICKACK_VALUE; ///< Leave delayed-ack mode.
         #endif
 
-        enum class TcpCongestionAlgorithmState: u8 {
+        enum class TcpCongestionAlgorithmState : u8 {
             OPEN = 0,
             DISORDER = 1,
             CWR = 2,

@@ -74,7 +74,7 @@ export namespace stdx::io {
      */
     class TextStyle {
     public:
-        enum class Color: u32 {
+        enum class Color : u32 {
             ALICE_BLUE = 0xF0F8FF,               // rgb(240,248,255)
             ANTIQUE_WHITE = 0xFAEBD7,            // rgb(250,235,215)
             AQUA = 0x00FFFF,                     // rgb(0,255,255)
@@ -218,7 +218,7 @@ export namespace stdx::io {
             YELLOW_GREEN = 0x9ACD32,             // rgb(154,205,50)
         };
 
-        enum class TerminalColor: u8 {
+        enum class TerminalColor : u8 {
             BLACK = 30,
             RED,
             GREEN,
@@ -237,7 +237,7 @@ export namespace stdx::io {
             BRIGHT_WHITE,
         };
 
-        enum class Emphasis: u8 {
+        enum class Emphasis : u8 {
             BOLD = 1,
             FAINT = 1 << 1,
             ITALIC = 1 << 2,
@@ -271,7 +271,7 @@ export namespace stdx::io {
         // Color is stored as a packed u32 value alongside a type tag.
         // RGB: (r<<16)|(g<<8)|b  - reuses the same layout as Color enum values.
         // TerminalColor: the raw ANSI code (30–37, 90–97).
-        enum class ColorType: u8 {
+        enum class ColorType : u8 {
             NONE,
             RGB_COLOR,
             TERMINAL_COLOR
@@ -684,4 +684,4 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<TextStyle>: public Formatter<TextStyle> {};
+struct stdx::fmt::formatter<TextStyle> : public Formatter<TextStyle> {};

@@ -18,7 +18,7 @@ export namespace stdx::crypto {
         virtual ~Key() = default;
 
         /**
-         * @brief Returns the standard algorithm name this key belongs to (e.g. {@code "Ed25519"}, {@code "SecretBox"}).
+         * @brief Returns the standard algorithm name this key belongs to (e.g. {@code "Ed25519"}, {@code "AES-256-GCM"}).
          * @return The algorithm name.
          */
         [[nodiscard]]
@@ -55,9 +55,9 @@ export namespace stdx::crypto {
      * from external sources (config files, serialized data) carry their algorithm
      * identity without requiring compile-time knowledge of the full algorithm set.
      */
-    class SecretKey: public Key {
+    class SecretKey : public Key {
     private:
-        String _algorithm_name; ///< Standard algorithm name (e.g. {@code "SecretBox"}).
+        String _algorithm_name; ///< Standard algorithm name (e.g. {@code "AES-256-GCM"}).
         ByteBuffer _key_bytes; ///< Raw key material.
     public:
         SecretKey() = default;
@@ -95,7 +95,7 @@ export namespace stdx::crypto {
      * @brief An asymmetric public key.
      * @implements Key
      */
-    class PublicKey: public Key {
+    class PublicKey : public Key {
     private:
         String _algorithm_name; ///< Standard algorithm name (e.g. {@code "Ed25519"}).
         ByteBuffer _key_bytes; ///< Raw key material.
@@ -135,7 +135,7 @@ export namespace stdx::crypto {
      * @brief An asymmetric private key.
      * @implements Key
      */
-    class PrivateKey: public Key {
+    class PrivateKey : public Key {
     private:
         String _algorithm_name; ///< Standard algorithm name (e.g. {@code "Ed25519"}).
         ByteBuffer _key_bytes; ///< Raw key material.
@@ -187,7 +187,7 @@ export namespace stdx::crypto {
      * the algorithm is known at compile time. Use the string overload when the
      * algorithm name comes from configuration or external data.
      */
-    enum class MessageDigestAlgorithm: u8 {
+    enum class MessageDigestAlgorithm : u8 {
         SHA_256, ///< SHA-2 with a 256-bit digest.
         SHA_512, ///< SHA-2 with a 512-bit digest.
         BLAKE2B_256, ///< BLAKE2b truncated to a 256-bit digest.

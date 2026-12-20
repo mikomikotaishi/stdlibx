@@ -10,7 +10,7 @@ export namespace stdx::sql {
      * @enum SQLType
      * @brief Represents SQL data types.
      */
-    enum class SQLType: i32 {
+    enum class SQLType : i32 {
         UNKNOWN = SQL_UNKNOWN_TYPE,
         CHAR = SQL_CHAR,
         VARCHAR = SQL_VARCHAR,
@@ -37,7 +37,7 @@ export namespace stdx::sql {
      * @enum ColumnNullability
      * @brief Column nullability status.
      */
-    enum class ColumnNullability: i32 {
+    enum class ColumnNullability : i32 {
         NO_NULLS = SQL_NO_NULLS,
         NULLABLE = SQL_NULLABLE,
         UNKNOWN = SQL_NULLABLE_UNKNOWN,
@@ -47,7 +47,7 @@ export namespace stdx::sql {
      * @enum ResultSetType
      * @brief Determines cursor scrollability for a ResultSet.
      */
-    enum class ResultSetType: i32 {
+    enum class ResultSetType : i32 {
         FORWARD_ONLY = SQL_CURSOR_FORWARD_ONLY,
         SCROLL_INSENSITIVE = SQL_CURSOR_STATIC,
         SCROLL_SENSITIVE = SQL_CURSOR_KEYSET_DRIVEN,

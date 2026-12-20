@@ -10,7 +10,7 @@ namespace stdx::core {
     * @brief Definition of the UnicodeBlock enumeration.
     * @version Unicode Standard 17.0
     */
-    enum class UnicodeBlock: u16 {
+    enum class UnicodeBlock : u16 {
         BASIC_LATIN,
         LATIN_1_SUPPLEMENT,
         LATIN_EXTENDED_A,

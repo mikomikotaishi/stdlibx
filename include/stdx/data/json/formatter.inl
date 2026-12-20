@@ -88,7 +88,7 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<Json>: public Formatter<Json> {};
+struct stdx::fmt::formatter<Json> : public Formatter<Json> {};
 
 template <>
-struct stdx::fmt::formatter<Json::Type>: public Formatter<Json::Type> {};
+struct stdx::fmt::formatter<Json::Type> : public Formatter<Json::Type> {};

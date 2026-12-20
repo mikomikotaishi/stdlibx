@@ -14,7 +14,7 @@ export namespace stdx::audio::midi {
      * MIDI graph (Sequencer, Receiver routing) can target it uniformly.
      * @extends MidiDevice
      */
-    class Synthesizer: public MidiDevice {
+    class Synthesizer : public MidiDevice {
     public:
         ~Synthesizer() override = default;
 

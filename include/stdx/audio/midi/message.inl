@@ -13,7 +13,7 @@ export namespace stdx::audio::midi {
      * the channel (0-15) and is masked out of the constant values
      * themselves.
      */
-    enum class MidiStatus: u8 {
+    enum class MidiStatus : u8 {
         NOTE_OFF = 0x80,
         NOTE_ON = 0x90,
         POLY_KEY_PRESSURE = 0xA0, ///< Aftertouch per-key
@@ -77,7 +77,7 @@ export namespace stdx::audio::midi {
      * Control Change, Pitch Bend, etc.
      * @extends MidiMessage
      */
-    class ShortMessage final: public MidiMessage {
+    class ShortMessage final : public MidiMessage {
     public:
         ShortMessage() = default;
 
@@ -140,7 +140,7 @@ export namespace stdx::audio::midi {
      * the leading 0xF0 and trailing 0xF7.
      * @extends MidiMessage
      */
-    class SysexMessage final: public MidiMessage {
+    class SysexMessage final : public MidiMessage {
     public:
         SysexMessage() = default;
 
@@ -154,7 +154,7 @@ export namespace stdx::audio::midi {
      * transmits these.
      * @extends MidiMessage
      */
-    class MetaMessage final: public MidiMessage {
+    class MetaMessage final : public MidiMessage {
     public:
         static constexpr u8 META_STATUS = 0xFF;
 

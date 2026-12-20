@@ -1,6 +1,5 @@
 #pragma once
 
-using stdx::sys::Signal;
 using stdx::thread::Thread;
 using stdx::time::Instant;
 using stdx::time::Milliseconds;
@@ -9,16 +8,15 @@ using stdx::time::SteadyClock;
 using namespace stdx::os;
 
 #ifdef STDLIBX_EXECUTION_AVAILABLE
-// Declared in net/reactor.task.inl, which is included ahead of this header.
 using stdx::net::Reactor;
 using stdx::net::ReactorTask;
 #endif
 
 /**
- * @namespace stdx::sys
- * @brief Standard library system operations.
+ * @namespace stdx::process
+ * @brief Standard library process managing operations.
  */
-namespace stdx::sys {
+namespace stdx::process {
     #if defined(__unix__) || defined(__APPLE__)
     /**
      * @brief Read everything from fd into a buffer, then close it.
@@ -80,10 +78,10 @@ namespace stdx::sys {
 }
 
 /**
- * @namespace stdx::sys
- * @brief Standard library system operations.
+ * @namespace stdx::process
+ * @brief Standard library process managing operations.
  */
-export namespace stdx::sys {
+export namespace stdx::process {
     /**
      * @class Process
      * @brief Handle to a running child process.
@@ -319,7 +317,7 @@ export namespace stdx::sys {
             _pid = -1;
             return ExitStatus(status);
             #elifdef _WIN32
-            if (!_process) {
+            if (_process == nullptr) {
                 return Unexpected(Ops::error_code(Errc::NO_CHILD_PROCESS));
             }
             if (win32::WaitForSingleObject(static_cast<win32::Handle>(_process), win32::INFINITE) == win32::WAIT_FAILED) {
@@ -355,7 +353,7 @@ export namespace stdx::sys {
             _pid = -1;
             return ExitStatus(status);
             #elifdef _WIN32
-            if (!_process) {
+            if (_process == nullptr) {
                 return Unexpected(Ops::error_code(Errc::NO_CHILD_PROCESS));
             }
             win32::DWord res = win32::WaitForSingleObject(static_cast<win32::Handle>(_process), 0);
@@ -425,7 +423,7 @@ export namespace stdx::sys {
                 }
             }
             #elifdef _WIN32
-            if (!_process) {
+            if (_process == nullptr) {
                 return Unexpected(Ops::error_code(Errc::NO_CHILD_PROCESS));
             }
             const i64 ms = timeout.count();
@@ -462,7 +460,7 @@ export namespace stdx::sys {
             }
             return {};
             #elifdef _WIN32
-            if (!_process) {
+            if (_process == nullptr) {
                 return {};
             }
             if (!win32::TerminateProcess(static_cast<win32::Handle>(_process), 1)) {
@@ -514,7 +512,7 @@ export namespace stdx::sys {
             }
 
             Expected<ExitStatus, ErrorCode> result = wait();
-            if (!result) {
+            if (!result.has_value()) {
                 return Unexpected(result.error());
             }
             return Output(Ops::move(out_data), Ops::move(err_data), *result);

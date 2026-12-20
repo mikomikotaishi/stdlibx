@@ -15,6 +15,7 @@ using stdx::meta::IsNothrowInvocableValue;
 using stdx::meta::IsNothrowMoveConstructibleValue;
 using stdx::meta::RemoveReferenceType;
 using stdx::meta::TypeIdentityType;
+using stdx::sys::Runtime;
 using stdx::time::LocalTime;
 using stdx::time::Milliseconds;
 using stdx::time::Nanoseconds;
@@ -100,7 +101,7 @@ export namespace stdx::core {
     public:
         System() = DELETE_METHOD("System is a static utility class and cannot be instantiated.");
 
-        class In final: public GlobalInputStream {
+        class In final : public GlobalInputStream {
         private:
             inline static const InputStream& in = Cin;
 
@@ -144,7 +145,7 @@ export namespace stdx::core {
             }
         };
 
-        class Out final: public GlobalOutputStream {
+        class Out final : public GlobalOutputStream {
         private:
             inline static const OutputStream& out = Cout;
 
@@ -208,7 +209,7 @@ export namespace stdx::core {
             }
         };
 
-        class Err final: public GlobalOutputStream {
+        class Err final : public GlobalOutputStream {
         private:
             inline static const OutputStream& err = Cerr;
 
@@ -320,44 +321,51 @@ export namespace stdx::core {
             #endif
         }
 
+        #ifdef __cpp_lib_unreachable
+        [[noreturn]]
+        static void unreachable() noexcept {
+            Runtime::unreachable();
+        }
+        #endif
+
         [[noreturn]]
         static void terminate() noexcept {
-            std::terminate();
+            Runtime::terminate();
         }
 
         [[nodiscard]]
         static TerminateHandler get_terminate() noexcept {
-            return std::get_terminate();
+            return Runtime::get_terminate();
         }
 
         static TerminateHandler set_terminate(TerminateHandler handler) noexcept {
-            return std::set_terminate(handler);
+            return Runtime::set_terminate(handler);
         }
 
         [[nodiscard]]
         static constexpr i32 uncaught_exceptions() noexcept {
-            return std::uncaught_exceptions();
+            return Runtime::uncaught_exceptions();
         }
 
         [[nodiscard]]
         static ExceptionPointer current_exception() noexcept {
-            return std::current_exception();
+            return Runtime::current_exception();
         }
 
         [[noreturn]]
         static constexpr void rethrow_exception(ExceptionPointer p) {
-            std::rethrow_exception(p);
+            Runtime::rethrow_exception(p);
         }
 
         template <typename E>
         [[noreturn]]
         static constexpr void throw_with_nested(E&& e) {
-            std::throw_with_nested(Ops::forward<E>(e));
+            Runtime::throw_with_nested(Ops::forward<E>(e));
         }
 
         template <typename E>
         static constexpr void rethrow_if_nested(E&& e) {
-            std::rethrow_if_nested(Ops::forward<E>(e));
+            Runtime::rethrow_if_nested(Ops::forward<E>(e));
         }
     };
 }

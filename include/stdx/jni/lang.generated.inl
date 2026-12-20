@@ -10,7 +10,7 @@ export namespace java::lang {
      * @class System
      * @brief Binding for java.lang.System.
      */
-    class System: public virtual java::lang::Object {
+    class System : public virtual java::lang::Object {
     private:
         /** @brief Not instantiable; java.lang.System is a utility class. */
         System() = default;
@@ -84,7 +84,7 @@ export namespace java::lang {
      * @class Math
      * @brief Binding for java.lang.Math.
      */
-    class Math: public virtual java::lang::Object {
+    class Math : public virtual java::lang::Object {
     private:
         /** @brief Not instantiable; java.lang.Math is a utility class. */
         Math() = default;

@@ -96,6 +96,14 @@ export namespace stdx {
         using DefaultDomain = stdexec::default_domain;
         using TaskScheduler = stdexec::task_scheduler;
         using ForwardProgressGuarantee = stdexec::forward_progress_guarantee;
+        using InlineScheduler = stdexec::inline_scheduler;
+        using DependentSenderError = stdexec::dependent_sender_error;
+
+        template <typename Error>
+        using WithError = stdexec::with_error<Error>;
+
+        using SimpleCountingScope = stdexec::simple_counting_scope;
+        using CountingScope = stdexec::counting_scope;
 
         template <typename Derived>
         using SenderAdaptorClosure = stdexec::sender_adaptor_closure<Derived>;
@@ -181,10 +189,14 @@ export namespace stdx {
             using GetStopToken = stdexec::get_stop_token_t;
             using GetDomain = stdexec::get_domain_t;
             using GetForwardProgressGuarantee = stdexec::get_forward_progress_guarantee_t;
+            using GetAwaitCompletionAdaptor = stdexec::get_await_completion_adaptor_t;
             using ForwardingQuery = stdexec::forwarding_query_t;
 
             template <typename Qry>
             using GetCompletionScheduler = stdexec::get_completion_scheduler_t<Qry>;
+
+            template <typename Qry>
+            using GetCompletionDomain = stdexec::get_completion_domain_t<Qry>;
 
             // Sender factories
             using Just = stdexec::just_t;
@@ -204,12 +216,22 @@ export namespace stdx {
             // Scheduling adaptors
             using StartsOn = stdexec::starts_on_t;
             using ContinuesOn = stdexec::continues_on_t;
+            using ScheduleFrom = stdexec::schedule_from_t;
             using On = stdexec::on_t;
+            using Affine = stdexec::affine_t;
+
+            // Cancellation adaptors. unstoppable is a composed CPO expression in
+            // stdexec (write_env over get_stop_token), not a named _t type, so it
+            // is exported as a value via decltype rather than aliased here.
+            using Unstoppable = decltype(stdexec::unstoppable);
 
             // Composition adaptors
             using WhenAll = stdexec::when_all_t;
             using WhenAllWithVariant = stdexec::when_all_with_variant_t;
             using IntoVariant = stdexec::into_variant_t;
+
+            // Async-scope adaptors
+            using Associate = stdexec::associate_t;
 
             // Parallel-loop adaptors
             using Bulk = stdexec::bulk_t;
@@ -249,10 +271,14 @@ export namespace stdx {
         inline constexpr types::GetStopToken GetStopToken = stdexec::get_stop_token;
         inline constexpr types::GetDomain GetDomain = stdexec::get_domain;
         inline constexpr types::GetForwardProgressGuarantee GetForwardProgressGuarantee = stdexec::get_forward_progress_guarantee;
+        inline constexpr types::GetAwaitCompletionAdaptor GetAwaitCompletionAdaptor = stdexec::get_await_completion_adaptor;
         inline constexpr types::ForwardingQuery ForwardingQuery = stdexec::forwarding_query;
 
         template <typename Qry>
         inline constexpr types::GetCompletionScheduler<Qry> GetCompletionScheduler = stdexec::get_completion_scheduler<Qry>;
+
+        template <typename Qry>
+        inline constexpr types::GetCompletionDomain<Qry> GetCompletionDomain = stdexec::get_completion_domain<Qry>;
 
         // Sender factories
         inline constexpr types::Just Just = stdexec::just;
@@ -272,12 +298,20 @@ export namespace stdx {
         // Scheduling adaptors
         inline constexpr types::StartsOn StartsOn = stdexec::starts_on;
         inline constexpr types::ContinuesOn ContinuesOn = stdexec::continues_on;
+        inline constexpr types::ScheduleFrom ScheduleFrom = stdexec::schedule_from;
         inline constexpr types::On On = stdexec::on;
+        inline constexpr types::Affine Affine = stdexec::affine;
+
+        // Cancellation adaptors
+        inline constexpr types::Unstoppable Unstoppable = stdexec::unstoppable;
 
         // Composition adaptors
         inline constexpr types::WhenAll WhenAll = stdexec::when_all;
         inline constexpr types::WhenAllWithVariant WhenAllWithVariant = stdexec::when_all_with_variant;
         inline constexpr types::IntoVariant IntoVariant = stdexec::into_variant;
+
+        // Async-scope adaptors
+        inline constexpr types::Associate Associate = stdexec::associate;
 
         // Parallel-loop adaptors
         inline constexpr types::Bulk Bulk = stdexec::bulk;

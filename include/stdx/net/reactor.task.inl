@@ -7,7 +7,7 @@
  * @brief Standard library networking operations.
  *
  * The reactor's coroutine task type, split out from reactor.inl so it can be
- * named before the Reactor itself is defined: stdx::sys::Process::wait_async
+ * named before the Reactor itself is defined: stdx::process::Process::wait_async
  * returns one, and process.inl is included well ahead of the net headers.
  *
  * The forward declarations are exported because both classes are exported

@@ -3,7 +3,7 @@
 using stdx::collections::Vector;
 using stdx::io::ByteBuffer;
 
-#ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_LIBSODIUM_LIBRARY
+#ifdef STDLIBX_EXTENSIONS_COMPILE_CRYPTO_OPENSSL_LIBRARY
 /**
  * @namespace stdx::crypto
  * @brief Cryptography operations: hashing, signing, and symmetric encryption.
@@ -29,50 +29,66 @@ export namespace stdx::crypto {
         Vector<u8> _buffer; ///< Accumulates data fed via update().
 
         /**
+         * @brief Maps the algorithm enum to an OpenSSL message-digest object.
+         * @return A non-owning pointer to a static {@code EVP_MD}.
+         *
+         * BLAKE2b-256 is produced from OpenSSL's blake2b512 followed by
+         * truncation to 32 bytes in {@code compute()}: OpenSSL exposes the
+         * 512-bit BLAKE2b variant, and a 256-bit digest is its first 32 bytes.
+         */
+        [[nodiscard]]
+        const EVP_MD* md() const noexcept {
+            switch (_algorithm) {
+                case MessageDigestAlgorithm::SHA_256:
+                    return EVP_sha256();
+                case MessageDigestAlgorithm::SHA_512:
+                    return EVP_sha512();
+                case MessageDigestAlgorithm::BLAKE2B_256:
+                    return EVP_blake2b512();
+            }
+            System::unreachable();
+        }
+
+        /**
          * @brief Computes the hash of {@code data} without touching {@code buffer}.
          * @param data The input bytes.
-         * @return The raw hash output.
+         * @return The raw hash output (truncated to 32 bytes for BLAKE2b-256).
          * @throws HashFailedException if the underlying hash function reports an error.
          */
         [[nodiscard]]
         THROWS(HashFailedException)
         ByteBuffer compute(Span<const u8> data) const {
-            ensure_sodium_initialized();
-
-            switch (_algorithm) {
-                case MessageDigestAlgorithm::SHA_256: {
-                    ByteBuffer out(crypto_hash_sha256_BYTES, 0);
-                    const i32 rc = crypto_hash_sha256(out.data(), data.data(), static_cast<u64>(data.size()));
-                    if (rc != 0) {
-                        throw HashFailedException("Failed to compute SHA-256 hash!");
-                    }
-                    return out;
-                }
-                case MessageDigestAlgorithm::SHA_512: {
-                    ByteBuffer out(crypto_hash_sha512_BYTES, 0);
-                    const i32 rc = crypto_hash_sha512(out.data(), data.data(), static_cast<u64>(data.size()));
-                    if (rc != 0) {
-                        throw HashFailedException("Failed to compute SHA-512 hash!");
-                    }
-                    return out;
-                }
-                case MessageDigestAlgorithm::BLAKE2B_256: {
-                    ByteBuffer out(32, 0);
-                    const i32 rc = crypto_generichash(
-                        out.data(),
-                        out.size(),
-                        data.data(),
-                        static_cast<u64>(data.size()),
-                        nullptr,
-                        0
-                    );
-                    if (rc != 0) {
-                        throw HashFailedException("Failed to compute BLAKE2B-256 hash!");
-                    }
-                    return out;
-                }
+            EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+            if (ctx == nullptr) {
+                throw HashFailedException(openssl_error("EVP_MD_CTX_new failed"));
             }
-            Ops::unreachable();
+
+            // Guarantee the context is freed on every exit path, including the
+            // throwing ones below - OpenSSL contexts are not RAII on their own.
+            auto free_ctx = [ctx] -> void {
+                EVP_MD_CTX_free(ctx);
+            };
+
+            u8 raw[EVP_MAX_MD_SIZE];
+            unsigned int raw_len = 0;
+
+            if (EVP_DigestInit_ex(ctx, md(), nullptr) != 1 ||
+                EVP_DigestUpdate(ctx, data.data(), data.size()) != 1 ||
+                EVP_DigestFinal_ex(ctx, raw, &raw_len) != 1) {
+                const String message = openssl_error("Hash computation failed");
+                free_ctx();
+                throw HashFailedException(message);
+            }
+            free_ctx();
+
+            // BLAKE2B_256 is blake2b512 truncated to its first 256 bits.
+            const usize out_len = _algorithm == MessageDigestAlgorithm::BLAKE2B_256
+                ? 32uz
+                : static_cast<usize>(raw_len);
+
+            ByteBuffer out(out_len, 0);
+            stdx::ranges::copy(Span<const u8>(raw, out_len), out.begin());
+            return out;
         }
     protected:
         explicit MessageDigest(MessageDigestAlgorithm algorithm = MessageDigestAlgorithm::SHA_256):
@@ -101,7 +117,6 @@ export namespace stdx::crypto {
             }
             throw NoSuchAlgorithmException("Unsupported MessageDigest algorithm");
         }
-
         /**
          * @brief Returns a {@code MessageDigest} for the given algorithm enum value.
          * @param algorithm The algorithm enum value.
@@ -113,7 +128,6 @@ export namespace stdx::crypto {
         static MessageDigest instance(MessageDigestAlgorithm algorithm) {
             return MessageDigest(algorithm);
         }
-
         /**
          * @brief Feeds {@code data} into the running digest without finalizing.
          * @param data The bytes to add.
@@ -121,7 +135,6 @@ export namespace stdx::crypto {
         void update(Span<const u8> data) {
             _buffer.insert(_buffer.end(), data.begin(), data.end());
         }
-
         /**
          * @brief Finlalizes the digest of all updated data and resets internal state.
          * @return The raw hash bytes.
@@ -134,7 +147,6 @@ export namespace stdx::crypto {
             _buffer.clear();
             return result;
         }
-
         /**
          * @brief Feeds {@code data} then finalizes, equivalent to {@code update(data); digest()}.
          * @param data The bytes to hash.
@@ -147,7 +159,6 @@ export namespace stdx::crypto {
             update(data);
             return digest();
         }
-
         /**
          * @brief One-shot static convenience that hashes {@code data} without constructing an instance.
          * @param algorithm The algorithm to use.

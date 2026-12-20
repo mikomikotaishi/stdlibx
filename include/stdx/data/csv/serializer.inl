@@ -30,7 +30,7 @@ namespace stdx::data::csv {
         }
 
         out += dialect.quote;
-        for (const char c: field) {
+        for (const char c : field) {
             if (c == dialect.quote) {
                 out += dialect.quote; // double it
             }
@@ -56,12 +56,16 @@ namespace stdx::data::csv {
         out += "\r\n"; // RFC 4180 record terminator
     }
 
+    inline void CsvDocument::write_file(const Path& path, const CsvDialect& dialect) const {
+        ::stdx::data::write_file(path, to_string(dialect));
+    }
+
     inline String CsvDocument::to_string(const CsvDialect& dialect) const {
         String out;
         if (_has_header) {
             write_record(_header, out, dialect);
         }
-        for (const CsvRow& row: _rows) {
+        for (const CsvRow& row : _rows) {
             write_record(row.fields(), out, dialect);
         }
         return out;

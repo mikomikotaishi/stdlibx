@@ -19,7 +19,7 @@ export namespace stdx::simd {
     using Mask = std::simd::mask<T, N>;
 
     template <typename... Fs>
-    struct Flags: public std::simd::flags<Fs...> {
+    struct Flags : public std::simd::flags<Fs...> {
         using Self = std::simd::flags<Fs...>;
 
         static constexpr auto DEFAULT = std::simd::flag_default;

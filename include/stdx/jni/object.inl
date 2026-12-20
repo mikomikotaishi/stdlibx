@@ -49,7 +49,7 @@ export namespace java::lang {
      * template parameter here would be decoration that invites false
      * confidence. Use class_of<T>() to obtain one.
      */
-    class Class: public virtual Object {
+    class Class : public virtual Object {
     public:
         explicit Class(::jobject handle) noexcept: Object(handle) {}
 

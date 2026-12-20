@@ -60,7 +60,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             ninja-build wget gnupg lsb-release ca-certificates \
-            unixodbc unixodbc-dev libgmp-dev libsodium-dev zlib1g-dev
+            unixodbc unixodbc-dev libgmp-dev libssl-dev zlib1g-dev
           wget -q "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
           tar -xzf "cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
           mv "cmake-${CMAKE_VERSION}-linux-x86_64" /opt/cmake
@@ -157,7 +157,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             ninja-build wget gnupg lsb-release ca-certificates make \
-            unixodbc unixodbc-dev libgmp-dev libsodium-dev zlib1g-dev
+            unixodbc unixodbc-dev libgmp-dev libssl-dev zlib1g-dev
           wget -q "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
           tar -xzf "cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
           mv "cmake-${CMAKE_VERSION}-linux-x86_64" /opt/cmake

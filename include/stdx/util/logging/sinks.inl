@@ -61,7 +61,7 @@ export namespace stdx::util::logging {
      * @brief Log sink that writes to a file.
      * @implements LogSink
      */
-    class FileSink final: public LogSink {
+    class FileSink final : public LogSink {
     private:
         UniquePointer<OutputFileStream> _file;
         mutable Mutex mutex;
@@ -137,7 +137,7 @@ export namespace stdx::util::logging {
      * @brief Log sink that writes to console (stdout/stderr).
      * @implements LogSink
      */
-    class ConsoleSink final: public LogSink {
+    class ConsoleSink final : public LogSink {
     private:
         bool _use_stderr;
         mutable Mutex _mutex;

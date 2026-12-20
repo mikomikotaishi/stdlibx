@@ -37,10 +37,15 @@ foreach(EXAMPLE_SOURCE ${EXAMPLE_SOURCES})
         add_sanitizers(${EXAMPLE_NAME})
     endif()
 
-    # Add to CTest
-    add_test(NAME ${EXAMPLE_NAME} COMMAND ${EXAMPLE_NAME})
-    
-    message(STATUS "Added example executable: ${EXAMPLE_NAME}")
+    # Register with CTest, except examples that need the network: those are built
+    # (so they stay compiling) but not run by ctest, which has no internet in CI.
+    # Their names end in "OnlineExample" by convention.
+    if(EXAMPLE_NAME MATCHES "OnlineExample$")
+        message(STATUS "Added example executable (not registered with CTest; needs network): ${EXAMPLE_NAME}")
+    else()
+        add_test(NAME ${EXAMPLE_NAME} COMMAND ${EXAMPLE_NAME})
+        message(STATUS "Added example executable: ${EXAMPLE_NAME}")
+    endif()
 endforeach()
 
 # Optional: Add a custom target to build all examples

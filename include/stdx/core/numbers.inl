@@ -774,7 +774,7 @@ export namespace stdx::core {
     inline constexpr Boolean Boolean::TRUE = Boolean(true);
     inline constexpr Boolean Boolean::FALSE = Boolean(false);
 
-    class [[nodiscard]] SignedByte final: public Number<i8> {
+    class [[nodiscard]] SignedByte final : public Number<i8> {
     public:
         using Number::Number;
 
@@ -784,7 +784,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] Byte final: public Number<u8> {
+    class [[nodiscard]] Byte final : public Number<u8> {
     public:
         using Number::Number;
 
@@ -800,7 +800,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] Short final: public Number<i16> {
+    class [[nodiscard]] Short final : public Number<i16> {
     public:
         using Number::Number;
 
@@ -810,7 +810,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] Integer final: public Number<i32> {
+    class [[nodiscard]] Integer final : public Number<i32> {
     public:
         using Number::Number;
 
@@ -820,7 +820,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] Long final: public Number<i64> {
+    class [[nodiscard]] Long final : public Number<i64> {
     public:
         using Number::Number;
 
@@ -830,7 +830,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] UnsignedShort final: public Number<u16> {
+    class [[nodiscard]] UnsignedShort final : public Number<u16> {
     public:
         using Number::Number;
 
@@ -840,7 +840,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] UnsignedInteger final: public Number<u32> {
+    class [[nodiscard]] UnsignedInteger final : public Number<u32> {
     public:
         using Number::Number;
 
@@ -850,7 +850,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] UnsignedLong final: public Number<u64> {
+    class [[nodiscard]] UnsignedLong final : public Number<u64> {
     public:
         using Number::Number;
 
@@ -860,7 +860,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] Character final: public Number<char>, public CharacterBase<char> {
+    class [[nodiscard]] Character final : public Number<char>, public CharacterBase<char> {
     public:
         using Number::Number;
 
@@ -877,7 +877,7 @@ export namespace stdx::core {
         static constexpr Array SCRIPT_STARTS = CharacterBase::SCRIPT_STARTS;
     };
 
-    class [[nodiscard]] UnsignedCharacter final: public Number<unsigned char>, public CharacterBase<unsigned char> {
+    class [[nodiscard]] UnsignedCharacter final : public Number<unsigned char>, public CharacterBase<unsigned char> {
     public:
         using Number::Number;
 
@@ -894,7 +894,7 @@ export namespace stdx::core {
         static constexpr Array SCRIPT_STARTS = CharacterBase::SCRIPT_STARTS;
     };
 
-    class [[nodiscard]] Utf8Character final: public Number<char8>, public CharacterBase<char8> {
+    class [[nodiscard]] Utf8Character final : public Number<char8>, public CharacterBase<char8> {
     public:
         using Number::Number;
 
@@ -911,7 +911,7 @@ export namespace stdx::core {
         static constexpr Array SCRIPT_STARTS = CharacterBase::SCRIPT_STARTS;
     };
 
-    class [[nodiscard]] Utf16Character final: public Number<char16>, public CharacterBase<char16> {
+    class [[nodiscard]] Utf16Character final : public Number<char16>, public CharacterBase<char16> {
     public:
         using Number::Number;
 
@@ -928,7 +928,7 @@ export namespace stdx::core {
         static constexpr Array SCRIPT_STARTS = CharacterBase::SCRIPT_STARTS;
     };
 
-    class [[nodiscard]] Utf32Character final: public Number<char32>, public CharacterBase<char32> {
+    class [[nodiscard]] Utf32Character final : public Number<char32>, public CharacterBase<char32> {
     public:
         using Number::Number;
 
@@ -945,7 +945,7 @@ export namespace stdx::core {
         static constexpr Array SCRIPT_STARTS = CharacterBase::SCRIPT_STARTS;
     };
 
-    class [[nodiscard]] WideCharacter final: public Number<wchar>, public CharacterBase<wchar> {
+    class [[nodiscard]] WideCharacter final : public Number<wchar>, public CharacterBase<wchar> {
     public:
         using Number::Number;
 
@@ -962,7 +962,7 @@ export namespace stdx::core {
         static constexpr Array SCRIPT_STARTS = CharacterBase::SCRIPT_STARTS;
     };
 
-    class [[nodiscard]] SignedSize final: public Number<isize> {
+    class [[nodiscard]] SignedSize final : public Number<isize> {
     public:
         using Number::Number;
 
@@ -972,7 +972,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] UnsignedSize final: public Number<usize> {
+    class [[nodiscard]] UnsignedSize final : public Number<usize> {
     public:
         using Number::Number;
 
@@ -983,7 +983,7 @@ export namespace stdx::core {
     };
 
     #ifdef __STDCPP_FLOAT16_T__
-    class [[nodiscard]] Half final: public Number<f16>, public FloatingPointBase<f16> {
+    class [[nodiscard]] Half final : public Number<f16>, public FloatingPointBase<f16> {
     public:
         using Number::Number;
 
@@ -995,7 +995,7 @@ export namespace stdx::core {
     #endif
 
     #ifdef __STDCPP_BFLOAT16_T__
-    class [[nodiscard]] BrainHalf final: public Number<bf16>, public FloatingPointBase<bf16> {
+    class [[nodiscard]] BrainHalf final : public Number<bf16>, public FloatingPointBase<bf16> {
     public:
         using Number::Number;
 
@@ -1006,7 +1006,7 @@ export namespace stdx::core {
     };
     #endif
 
-    class [[nodiscard]] Float final: public Number<f32>, public FloatingPointBase<f32> {
+    class [[nodiscard]] Float final : public Number<f32>, public FloatingPointBase<f32> {
     public:
         using Number::Number;
 
@@ -1016,7 +1016,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] Double final: public Number<f64>, public FloatingPointBase<f64> {
+    class [[nodiscard]] Double final : public Number<f64>, public FloatingPointBase<f64> {
     public:
         using Number::Number;
 
@@ -1026,7 +1026,7 @@ export namespace stdx::core {
         }
     };
 
-    class [[nodiscard]] Quad final: public Number<f128>, public FloatingPointBase<f128> {
+    class [[nodiscard]] Quad final : public Number<f128>, public FloatingPointBase<f128> {
     public:
         using Number::Number;
 
@@ -1057,7 +1057,7 @@ export namespace stdx::core {
 
 namespace stdx::fmt {
     template <typename T, typename Char = char>
-    struct NumberFormatter: public Formatter<StringView> {
+    struct NumberFormatter : public Formatter<StringView> {
         bool show_raw_value = false;
 
         THROWS(FormatException)
@@ -1142,71 +1142,71 @@ namespace stdx::fmt {
 using stdx::fmt::NumberFormatter;
 
 template <>
-struct stdx::fmt::formatter<Boolean>: public NumberFormatter<Boolean> {};
+struct stdx::fmt::formatter<Boolean> : public NumberFormatter<Boolean> {};
 
 template <>
-struct stdx::fmt::formatter<SignedByte>: public NumberFormatter<SignedByte> {};
+struct stdx::fmt::formatter<SignedByte> : public NumberFormatter<SignedByte> {};
 
 template <>
-struct stdx::fmt::formatter<Byte>: public NumberFormatter<Byte> {};
+struct stdx::fmt::formatter<Byte> : public NumberFormatter<Byte> {};
 
 template <>
-struct stdx::fmt::formatter<Short>: public NumberFormatter<Short> {};
+struct stdx::fmt::formatter<Short> : public NumberFormatter<Short> {};
 
 template <>
-struct stdx::fmt::formatter<Integer>: public NumberFormatter<Integer> {};
+struct stdx::fmt::formatter<Integer> : public NumberFormatter<Integer> {};
 
 template <>
-struct stdx::fmt::formatter<Long>: public NumberFormatter<Long> {};
+struct stdx::fmt::formatter<Long> : public NumberFormatter<Long> {};
 
 template <>
-struct stdx::fmt::formatter<UnsignedShort>: public NumberFormatter<UnsignedShort> {};
+struct stdx::fmt::formatter<UnsignedShort> : public NumberFormatter<UnsignedShort> {};
 
 template <>
-struct stdx::fmt::formatter<UnsignedInteger>: public NumberFormatter<UnsignedInteger> {};
+struct stdx::fmt::formatter<UnsignedInteger> : public NumberFormatter<UnsignedInteger> {};
 
 template <>
-struct stdx::fmt::formatter<UnsignedLong>: public NumberFormatter<UnsignedLong> {};
+struct stdx::fmt::formatter<UnsignedLong> : public NumberFormatter<UnsignedLong> {};
 
 template <>
-struct stdx::fmt::formatter<Character>: public NumberFormatter<Character> {};
+struct stdx::fmt::formatter<Character> : public NumberFormatter<Character> {};
 
 template <>
-struct stdx::fmt::formatter<UnsignedCharacter>: public NumberFormatter<UnsignedCharacter> {};
+struct stdx::fmt::formatter<UnsignedCharacter> : public NumberFormatter<UnsignedCharacter> {};
 
 template <>
-struct stdx::fmt::formatter<Utf8Character>: public NumberFormatter<Utf8Character> {};
+struct stdx::fmt::formatter<Utf8Character> : public NumberFormatter<Utf8Character> {};
 
 template <>
-struct stdx::fmt::formatter<Utf16Character>: public NumberFormatter<Utf16Character> {};
+struct stdx::fmt::formatter<Utf16Character> : public NumberFormatter<Utf16Character> {};
 
 template <>
-struct stdx::fmt::formatter<Utf32Character>: public NumberFormatter<Utf32Character> {};
+struct stdx::fmt::formatter<Utf32Character> : public NumberFormatter<Utf32Character> {};
 
 template <>
-struct stdx::fmt::formatter<WideCharacter>: public NumberFormatter<WideCharacter> {};
+struct stdx::fmt::formatter<WideCharacter> : public NumberFormatter<WideCharacter> {};
 
 template <>
-struct stdx::fmt::formatter<SignedSize>: public NumberFormatter<SignedSize> {};
+struct stdx::fmt::formatter<SignedSize> : public NumberFormatter<SignedSize> {};
 
 template <>
-struct stdx::fmt::formatter<UnsignedSize>: public NumberFormatter<UnsignedSize> {};
+struct stdx::fmt::formatter<UnsignedSize> : public NumberFormatter<UnsignedSize> {};
 
 #ifdef __STDCPP_FLOAT16_T__
 template <>
-struct stdx::fmt::formatter<Half>: public NumberFormatter<Half> {};
+struct stdx::fmt::formatter<Half> : public NumberFormatter<Half> {};
 #endif
 
 #ifdef __STDCPP_BFLOAT16_T__
 template <>
-struct stdx::fmt::formatter<BrainHalf>: public NumberFormatter<BrainHalf> {};
+struct stdx::fmt::formatter<BrainHalf> : public NumberFormatter<BrainHalf> {};
 #endif
 
 template <>
-struct stdx::fmt::formatter<Float>: public NumberFormatter<Float> {};
+struct stdx::fmt::formatter<Float> : public NumberFormatter<Float> {};
 
 template <>
-struct stdx::fmt::formatter<Double>: public NumberFormatter<Double> {};
+struct stdx::fmt::formatter<Double> : public NumberFormatter<Double> {};
 
 template <>
-struct stdx::fmt::formatter<Quad>: public NumberFormatter<Quad> {};
+struct stdx::fmt::formatter<Quad> : public NumberFormatter<Quad> {};

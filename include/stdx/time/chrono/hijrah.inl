@@ -23,7 +23,7 @@ export namespace stdx::time::chrono {
          * @enum HijrahMonth
          * @brief The twelve months of the Islamic (Hijrah) calendar.
          */
-        enum class HijrahMonth: u8 {
+        enum class HijrahMonth : u8 {
             MUHARRAM = 1, ///< Muharram, the first month of the year on the Islamic calendar
             SAFAR = 2, ///< Safar, the second month of the year on the Islamic calendar
             RABI_AL_AWWAL = 3, ///< Rabi' al-awwal, the third month of the year on the Islamic calendar
@@ -140,7 +140,7 @@ export namespace stdx::time::chrono {
          * @enum Era
          * @brief Hijrah (Islamic) calendar era.
          */
-        enum class Era: i32 {
+        enum class Era : i32 {
             AH = 1, ///< Anno Hegirae (in the year of the Hijrah, proleptic years >= 1)
         };
 
@@ -392,7 +392,7 @@ export namespace stdx::time::chrono {
          */
         [[nodiscard]]
         THROWS(DateTimeException)
-        static ChronoLocalDate<HijrahChronology> date_now();
+        static ChronoLocalDate<HijrahChronology> today();
     };
 
     using HijrahDate = ChronoLocalDate<HijrahChronology>;
@@ -420,10 +420,10 @@ export namespace stdx::time::chrono {
         if (e < HIJRAH_EPOCH) {
             throw DateTimeException("HijrahChronology does not support dates before year 1 AH");
         }
-        return HijrahDate::of_epoch_day(e);
+        return HijrahDate::from_epoch_day(e);
     }
 
-    inline HijrahDate HijrahChronology::date_now() {
+    inline HijrahDate HijrahChronology::today() {
         return HijrahDate::now();
     }
 }

@@ -3,15 +3,15 @@
 using namespace stdx::os;
 
 /**
- * @namespace stdx::sys
- * @brief Standard library system operations.
+ * @namespace stdx::process
+ * @brief Standard library process managing operations.
  */
-export namespace stdx::sys {
+export namespace stdx::process {
     /**
      * @enum Stdio
      * @brief Controls how a child process's standard stream is connected.
      */
-    enum class Stdio: u8 {
+    enum class Stdio : u8 {
         INHERIT, ///< Inherit the parent's stream unchanged.
         NULL_DEV, ///< Redirect to the null device (/dev/null or NUL).
         PIPED, ///< Connect via an anonymous pipe.
@@ -129,7 +129,7 @@ export namespace stdx::sys {
     };
 }
 
-using stdx::sys::ExitStatus;
+using stdx::process::ExitStatus;
 
 namespace stdx::fmt {
     template <>
@@ -145,4 +145,4 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<ExitStatus>: public Formatter<ExitStatus> {};
+struct stdx::fmt::formatter<ExitStatus> : public Formatter<ExitStatus> {};

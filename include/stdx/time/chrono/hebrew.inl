@@ -32,7 +32,7 @@ export namespace stdx::time::chrono {
          * each to the correct index for the given year. ADAR is valid only in
          * common years; ADAR_I and ADAR_II only in leap years.
          */
-        enum class HebrewMonth: u8 {
+        enum class HebrewMonth : u8 {
             TISHRI = 1, ///< Tishri, the first month of the Hebrew common year
             CHESHVAN = 2, ///< Cheshvan, the second month of the Hebrew common year
             KISLEV = 3, ///< Kislev, the third month of the Hebrew common year
@@ -161,7 +161,7 @@ export namespace stdx::time::chrono {
                 case 13:
                     return 29; // Elul (leap only)
             }
-            Ops::unreachable();
+            System::unreachable();
         }
 
         /**
@@ -218,7 +218,7 @@ export namespace stdx::time::chrono {
          * @enum Era
          * @brief Hebrew calendar era.
          */
-        enum class Era: i32 {
+        enum class Era : i32 {
             AM = 1, ///< Anno Mundi (in the year of the world, proleptic years >= 1)
         };
 
@@ -472,7 +472,7 @@ export namespace stdx::time::chrono {
          */
         [[nodiscard]]
         THROWS(DateTimeException)
-        static ChronoLocalDate<HebrewChronology> date_now();
+        static ChronoLocalDate<HebrewChronology> today();
     };
 
     using HebrewDate = ChronoLocalDate<HebrewChronology>;
@@ -558,10 +558,10 @@ export namespace stdx::time::chrono {
         if (e < hebrew_new_year_epoch_day(1)) {
             throw DateTimeException("HebrewChronology does not support dates before year 1 AM");
         }
-        return HebrewDate::of_epoch_day(e);
+        return HebrewDate::from_epoch_day(e);
     }
 
-    inline HebrewDate HebrewChronology::date_now() {
+    inline HebrewDate HebrewChronology::today() {
         return HebrewDate::now();
     }
 }

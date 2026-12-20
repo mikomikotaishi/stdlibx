@@ -65,7 +65,7 @@ Because the library is built on `import std`, **Apple Clang cannot build it**. A
 - Minimal wrappers over the GNU C library, Win32 API, and Linux headers, where possible (in `stdx::os`)
 - A JDBC-style ODBC wrapper (with `stdx::sql`)
 - A dependency injection framework (in `stdx::inject`)
-- LINQ-style queries (`stdx::linq`), wrapping over `std::views::*`
+- LINQ-style queries (`stdx::ranges::Query`) wrapping over `std::views::*`
 - Logging (`stdx::util::logging`)
 - Minimal wrappers over Lua headers (`stdx::lua`)
 - And more!
@@ -75,7 +75,7 @@ Because the library is built on `import std`, **Apple Clang cannot build it**. A
 Some third-party libraries used here (as optional dependencies) include:
 
 - [gmplib](https://gmplib.org/)
-- [libsodium](https://doc.libsodium.org/)
+- [OpenSSL](https://www.openssl.org/)
 - [zlib](https://zlib.net/)
 
 ## Example
@@ -87,7 +87,7 @@ using stdx::collections::Vector;
 using stdx::fs::DirectoryEntry;
 using stdx::fs::DirectoryIterator;
 using stdx::fs::Path;
-using stdx::linq::Query;
+using stdx::ranges::Query;
 
 int main(int argc, char* argv[]) {
     Path dir = stdx::fs::current_path();
@@ -101,9 +101,9 @@ int main(int argc, char* argv[]) {
 
     // Use LINQ-style query to find the largest .txt file
     DirectoryEntry result = Query<Vector<DirectoryEntry>>::from(files)
-        .where([](const DirectoryEntry& entry) -> bool { return entry.path().extension() == ".txt"; })
+        .filter([](const DirectoryEntry& entry) -> bool { return entry.path().extension() == ".txt"; })
         .order_by([](const DirectoryEntry& entry) -> i64 { return -stdx::fs::file_size(entry); })
-        .select([](const DirectoryEntry& entry) -> Tuple<Path, u64> { return Tuple{entry.path(), stdx::fs::file_size(entry)}; })
+        .transform([](const DirectoryEntry& entry) -> Tuple<Path, u64> { return Tuple{entry.path(), stdx::fs::file_size(entry)}; })
         .first_or_default();
 
     if (result) {

@@ -319,7 +319,7 @@ export namespace stdx::exec {
         [[nodiscard]]
         Optional<V> value(this Flow<S>&& self) {
             auto result = SyncWait(Ops::move(self._sender));
-            if (!result) {
+            if (!result.has_value()) {
                 return Optional<V>();
             }
             return Optional<V>(Ops::get<0>(Ops::move(*result)));

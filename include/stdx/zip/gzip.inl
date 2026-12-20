@@ -22,7 +22,7 @@ export namespace stdx::zip {
      * ByteBuffer gzip_data = gz.finish();
      * @endcode
      */
-    class GZIPDeflater: public Deflater {
+    class GZIPDeflater : public Deflater {
     public:
         /**
          * @brief Initializes a GZIP deflater.
@@ -48,7 +48,7 @@ export namespace stdx::zip {
      * ByteBuffer plain = gz.inflate_all();
      * @endcode
      */
-    class GZIPInflater: public Inflater {
+    class GZIPInflater : public Inflater {
     public:
         /**
          * @brief Initializes a GZIP inflater.

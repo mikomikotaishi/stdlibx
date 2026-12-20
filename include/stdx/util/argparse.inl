@@ -110,7 +110,7 @@ namespace stdx::util {
         return s.substr(0, prefix.size()) == prefix;
     }
 
-    enum class CharsFormat: u8 {
+    enum class CharsFormat : u8 {
         SCIENTIFIC = 1 << 0,
         FIXED = 1 << 1,
         HEX = 1 << 2,
@@ -171,7 +171,7 @@ namespace stdx::util {
             default:
                 throw InvalidArgumentException(Ops::fmt("Unknown error while parsing '{}'", s));
         }
-        Ops::unreachable();
+        System::unreachable();
     }
 
     template <typename T, usize Param = 0uz>
@@ -207,7 +207,7 @@ namespace stdx::util {
             } catch (const InvalidRangeException& e) {
                 throw InvalidRangeException(Ops::fmt("Failed to parse '{}' as hexadecimal: {}", s, e.what()));
             }
-            Ops::unreachable();
+            System::unreachable();
         }
     };
 
@@ -258,7 +258,7 @@ namespace stdx::util {
             } catch (const InvalidRangeException& e) {
                 throw InvalidRangeException(Ops::fmt("Failed to parse '{}' as decimal integer: {}", s, e.what()));
             }
-            Ops::unreachable();
+            System::unreachable();
         }
     };
 
@@ -299,7 +299,7 @@ namespace stdx::util {
             case CharsFormat::BINARY:
                 return stdx::text::CharsFormat::GENERAL;
         }
-        Ops::unreachable();
+        System::unreachable();
     }
 
     template <FloatingPoint Flt>
@@ -327,7 +327,7 @@ namespace stdx::util {
             default:
                 throw InvalidArgumentException(Ops::fmt("Unknown error while parsing '{}'", s));
         }
-        Ops::unreachable();
+        System::unreachable();
     }
 
     // Floating-point parsing with general format (auto-detect)
@@ -349,7 +349,7 @@ namespace stdx::util {
             } catch (const InvalidRangeException& e) {
                 throw InvalidRangeException(Ops::fmt("Failed to parse '{}' as number: {}", s, e.what()));
             }
-            Ops::unreachable();
+            System::unreachable();
         }
     };
 
@@ -372,7 +372,7 @@ namespace stdx::util {
             } catch (const InvalidRangeException& e) {
                 throw InvalidRangeException(Ops::fmt("Failed to parse '{}' as hexadecimal: {}", s, e.what()));
             }
-            Ops::unreachable();
+            System::unreachable();
         }
     };
 
@@ -414,7 +414,7 @@ namespace stdx::util {
             } catch (const InvalidRangeException& e) {
                 throw InvalidRangeException(Ops::fmt("Failed to parse '{}' as scientific notation: {}", s, e.what()));
             }
-            Ops::unreachable();
+            System::unreachable();
         }
     };
 
@@ -440,7 +440,7 @@ namespace stdx::util {
             } catch (const InvalidRangeException& e) {
                 throw InvalidRangeException(Ops::fmt("Failed to parse '{}' as fixed notation: {}", s, e.what()));
             }
-            Ops::unreachable();
+            System::unreachable();
         }
     };
 
@@ -493,8 +493,8 @@ namespace stdx::util {
     usize levenshtein_distance(const Str& s1, const Str& s2) {
         Vector<Vector<usize>> dp(s1.size() + 1, Vector<usize>(s2.size() + 1, 0uz));
 
-        for (usize i: IotaView(0uz, s1.size())) {
-            for (usize j: IotaView(0uz, s2.size())) {
+        for (usize i : IotaView(0uz, s1.size())) {
+            for (usize j : IotaView(0uz, s2.size())) {
                 if (i == 0uz) {
                     dp[i][j] = j;
                 } else if (j == 0uz) {
@@ -515,7 +515,7 @@ namespace stdx::util {
         String most_similar;
         usize min_distance = UnsignedSize::MAX_VALUE;
 
-        for (const auto& [key, value]: map) {
+        for (const auto& [key, value] : map) {
             usize distance = levenshtein_distance(key, String(input));
             if (distance < min_distance) {
                 min_distance = distance;
@@ -538,13 +538,13 @@ namespace stdx::util {
  * @brief Standard library extension utility operations.
  */
 export namespace stdx::util {
-    enum class NArgsPattern: u8 {
+    enum class NArgsPattern : u8 {
         OPTIONAL,
         ANY,
         AT_LEAST_ONE,
     };
 
-    enum class DefaultArguments: u8 {
+    enum class DefaultArguments : u8 {
         NONE = 0,
         HELP = 1,
         VERSION = 2,
@@ -561,7 +561,7 @@ export namespace stdx::util {
         return static_cast<DefaultArguments>(Ops::to_underlying(a) | Ops::to_underlying(b));
     }
 
-    class CommandLineParserException: public RuntimeException {
+    class CommandLineParserException : public RuntimeException {
     public:
         using RuntimeException::RuntimeException;
     };
@@ -799,7 +799,7 @@ export namespace stdx::util {
         static T any_cast_container(const Vector<Any>& operand) {
             using ValueType = typename T::value_type;
             T result;
-            for (const Any& value: operand) {
+            for (const Any& value : operand) {
                 result.push_back(any_cast<ValueType>(value));
             }
             return result;
@@ -1150,7 +1150,7 @@ export namespace stdx::util {
             if (num_args_max == 0) {
                 if (!dry_run) {
                     _values.emplace_back(_implicit_value);
-                    for (auto& act: _actions) {
+                    for (auto& act : _actions) {
                         visit([&](const auto& f) { f({}); }, act);
                     }
                     if (_actions.empty()) {
@@ -1200,7 +1200,7 @@ export namespace stdx::util {
                 };
 
                 if (!dry_run) {
-                    for (auto& act: _actions) {
+                    for (auto& act : _actions) {
                         visit(ActionApply{start, end, *this}, act);
                     }
                     if (_actions.empty()) {
@@ -1262,7 +1262,7 @@ export namespace stdx::util {
         String usage_inline() const {
             StringStream usage;
             String longest_name = _names.front();
-            for (const String& s: _names) {
+            for (const String& s : _names) {
                 if (s.size() > longest_name.size()) {
                     longest_name = s;
                 }
@@ -1501,7 +1501,7 @@ export namespace stdx::util {
 
         Vector<String> argument_names() const {
             Vector<String> names;
-            for (const auto& [key, val]: _values) {
+            for (const auto& [key, val] : _values) {
                 names.push_back(key);
             }
             return names;
@@ -1567,7 +1567,7 @@ export namespace stdx::util {
         bool _usage_break_on_mutex = false;
     protected:
         const MutuallyExclusiveGroup* belonging_mutex(const Argument* arg) const {
-            for (const MutuallyExclusiveGroup& m: _mutually_exclusive_groups) {
+            for (const MutuallyExclusiveGroup& m : _mutually_exclusive_groups) {
                 if (stdx::util::find(m._elems.begin(), m._elems.end(), arg) != m._elems.end()) {
                     return &m;
                 }
@@ -1588,7 +1588,7 @@ export namespace stdx::util {
         [[nodiscard]]
         Vector<String> preprocess_arguments(Span<const String> raw) const {
             Vector<String> args;
-            for (const String& arg: raw) {
+            for (const String& arg : raw) {
                 auto apc = [this](const String& a) -> bool {
                     if (a.empty()) {
                         return false;
@@ -1737,17 +1737,17 @@ export namespace stdx::util {
                 return 0;
             }
             usize max_size = 0;
-            for (const auto& [_, arg]: _argument_map) {
+            for (const auto& [_, arg] : _argument_map) {
                 max_size = Math::max<usize>(max_size, arg->arguments_length());
             }
-            for (const auto& [cmd, _]: _subparser_map) {
+            for (const auto& [cmd, _] : _subparser_map) {
                 max_size = Math::max<usize>(max_size, cmd.size());
             }
             return max_size;
         }
 
         void index_argument(ArgumentIterator it) {
-            for (const String& name: it->_names) {
+            for (const String& name : it->_names) {
                 _argument_map.insert_or_assign(name, it);
             }
         }
@@ -1892,13 +1892,13 @@ export namespace stdx::util {
         THROWS(CommandLineParserException)
         void parse_args(Span<const String> arguments) {
             parse_args_internal(arguments);
-            for (const auto& [_, argument]: _argument_map) {
+            for (const auto& [_, argument] : _argument_map) {
                 argument->validate();
             }
-            for (const MutuallyExclusiveGroup& group: _mutually_exclusive_groups) {
+            for (const MutuallyExclusiveGroup& group : _mutually_exclusive_groups) {
                 bool mutex_used = false;
                 Argument* mutex_arg = nullptr;
-                for (Argument* arg: group._elems) {
+                for (Argument* arg : group._elems) {
                     if (!mutex_used && arg->_used) {
                         mutex_used = true;
                         mutex_arg = arg;
@@ -1913,7 +1913,7 @@ export namespace stdx::util {
                 if (!mutex_used && group._required) {
                     String names;
                     usize i = 0;
-                    for (Argument* arg: group._elems) {
+                    for (Argument* arg : group._elems) {
                         names += Ops::fmt("'{}' ", arg->usage_full());
                         if (i + 1 != group._elems.size()) {
                             names += "or ";
@@ -1956,7 +1956,7 @@ export namespace stdx::util {
         THROWS(CommandLineParserException)
         Vector<String> parse_known_args(Span<const String> arguments) {
             Vector<String> unknown = parse_known_args_internal(arguments);
-            for (const auto& [_, argument]: _argument_map) {
+            for (const auto& [_, argument] : _argument_map) {
                 argument->validate();
             }
             return unknown;
@@ -2152,7 +2152,7 @@ export namespace stdx::util {
             if (has_vis_pos) {
                 stream << "Positional arguments:\n";
             }
-            for (const Argument& a: parser._positional_arguments) {
+            for (const Argument& a : parser._positional_arguments) {
                 if (!a._hidden) {
                     stream.width(static_cast<long>(longest));
                     stream << a;
@@ -2162,7 +2162,7 @@ export namespace stdx::util {
             if (!parser._optional_arguments.empty()) {
                 stream << Ops::fmt("{}{}", !has_vis_pos ? "" : "\n", "Optional arguments:\n");
             }
-            for (const Argument& a: parser._optional_arguments) {
+            for (const Argument& a : parser._optional_arguments) {
                 if (a._group_index == 0 && !a._hidden) {
                     stream.width(static_cast<long>(longest));
                     stream << a;
@@ -2171,7 +2171,7 @@ export namespace stdx::util {
 
             for (usize ig = 0; ig < parser._group_names.size(); ++ig) {
                 stream << Ops::fmt("\n{} (detailed usage):\n", parser._group_names[ig]);
-                for (const Argument& a: parser._optional_arguments) {
+                for (const Argument& a : parser._optional_arguments) {
                     if (a._group_index == ig + 1 && !a._hidden) {
                         stream.width(static_cast<long>(longest));
                         stream << a;
@@ -2190,7 +2190,7 @@ export namespace stdx::util {
                     parser._positional_arguments.empty() ? parser._optional_arguments.empty() ? "" : "\n" : "\n",
                     "Subcommands:\n"
                 );
-                for (const auto& [cmd, sub]: parser._subparser_map) {
+                for (const auto& [cmd, sub] : parser._subparser_map) {
                     if (sub->get()._suppress) {
                         continue;
                     }
@@ -2234,7 +2234,7 @@ export namespace stdx::util {
                 bool found = false;
                 const MutuallyExclusiveGroup* cur_mutex = nullptr;
                 i32 nl_counter = -1;
-                for (const Argument& arg: _optional_arguments) {
+                for (const Argument& arg : _optional_arguments) {
                     if (arg._hidden) {
                         continue;
                     }
@@ -2298,7 +2298,7 @@ export namespace stdx::util {
                 stream << Ops::fmt("{}\n", curline);
                 curline = String(indent, ' ');
             }
-            for (const Argument& arg: _positional_arguments) {
+            for (const Argument& arg : _positional_arguments) {
                 if (arg._hidden) {
                     continue;
                 }
@@ -2327,7 +2327,7 @@ export namespace stdx::util {
             if (!_subparser_map.empty()) {
                 stream << " {";
                 usize i = 0;
-                for (const auto& [cmd, sub]: _subparser_map) {
+                for (const auto& [cmd, sub] : _subparser_map) {
                     if (sub->get()._suppress) {
                         continue;
                     }

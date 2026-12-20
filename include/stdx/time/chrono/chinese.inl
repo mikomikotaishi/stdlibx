@@ -533,7 +533,7 @@ export namespace stdx::time::chrono {
          * (2637 BCE), which marks cycle 1, year 1. Proleptic years >= 1
          * fall in the HUANGDI era; years <= 0 are BEFORE_HUANGDI.
          */
-        enum class Era: i32 {
+        enum class Era : i32 {
             BEFORE_HUANGDI = 0, ///< Before the Yellow Emperor epoch (proleptic years <= 0)
             HUANGDI = 1, ///< Yellow Emperor epoch onwards (proleptic years >= 1)
         };
@@ -549,7 +549,7 @@ export namespace stdx::time::chrono {
          * ChineseChronology::of, or wrap it with leap_month(...) for an
          * intercalary month.
          */
-        enum class EarthlyBranch: u8 {
+        enum class EarthlyBranch : u8 {
             YIN = 1, ///< Yín (寅) the first month
             MAO = 2, ///< Mǎo (卯), the second month
             CHEN = 3, ///< Chén (辰), the third month
@@ -574,7 +574,7 @@ export namespace stdx::time::chrono {
          * months; the odd-numbered ones are the sectional terms (節, jié). A
          * solar term is a position in the solar year, not a month.
          */
-        enum class SolarTerm: u8 {
+        enum class SolarTerm : u8 {
             LICHUN = 1, ///< Lìchūn (立春, Start of Spring), solar longitude 315°
             YUSHUI = 2, ///< Yǔshuǐ (雨水, Rain Water), 330°
             JINGZHE = 3, ///< Jīngzhé (驚蟄, Awakening of Insects), 345°
@@ -971,7 +971,7 @@ export namespace stdx::time::chrono {
          * @return Today's date in this chronology.
          */
         [[nodiscard]]
-        static ChronoLocalDate<ChineseChronology> date_now() noexcept;
+        static ChronoLocalDate<ChineseChronology> today() noexcept;
     };
 
     using ChineseDate = ChronoLocalDate<ChineseChronology>;
@@ -1017,10 +1017,10 @@ export namespace stdx::time::chrono {
     }
 
     constexpr ChineseDate ChineseChronology::date_epoch_day(i64 e) noexcept {
-        return ChineseDate::of_epoch_day(e);
+        return ChineseDate::from_epoch_day(e);
     }
 
-    inline ChineseDate ChineseChronology::date_now() noexcept {
+    inline ChineseDate ChineseChronology::today() noexcept {
         return ChineseDate::now();
     }
 }

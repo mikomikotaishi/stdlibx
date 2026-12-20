@@ -2,11 +2,11 @@ import stdx;
 
 using stdx::collections::Vector;
 using stdx::fs::Path;
-using stdx::sys::ExitStatus;
-using stdx::sys::Output;
-using stdx::sys::Signal;
-using stdx::sys::Stdio;
-using stdx::sys::Process;
+using stdx::process::ExitStatus;
+using stdx::process::Output;
+using stdx::process::Signal;
+using stdx::process::Stdio;
+using stdx::process::Process;
 using stdx::thread::Thread;
 
 using namespace stdx::os;
@@ -19,7 +19,7 @@ void test_echo() {
         .output();
 
     expect(result.has_value(), "echo: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -49,7 +49,7 @@ void test_cat_stdin_pipe() {
         .spawn();
 
     expect(child_result.has_value(), "cat pipe: spawned successfully");
-    if (!child_result) {
+    if (!child_result.has_value()) {
         return;
     }
 
@@ -65,7 +65,7 @@ void test_cat_stdin_pipe() {
 
     Expected<Output, ErrorCode> out = child.wait_with_output();
     expect(out.has_value(), "cat pipe: wait_with_output succeeded");
-    if (!out) {
+    if (!out.has_value()) {
         return;
     }
 
@@ -82,7 +82,7 @@ void test_null_dev() {
         .spawn();
 
     expect(child_result.has_value(), "null dev: spawned successfully");
-    if (!child_result) {
+    if (!child_result.has_value()) {
         return;
     }
 
@@ -98,7 +98,7 @@ void test_current_dir() {
         .output();
 
     expect(result.has_value(), "current_dir: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -114,7 +114,7 @@ void test_env() {
         .output();
 
     expect(result.has_value(), "env: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -136,7 +136,7 @@ void test_multiple_args() {
         .output();
 
     expect(result.has_value(), "multiple args: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -154,7 +154,7 @@ void test_args_range() {
         .output();
 
     expect(result.has_value(), "args range: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -168,7 +168,7 @@ void test_try_wait() {
         .spawn();
 
     expect(child_result.has_value(), "try_wait: spawned successfully");
-    if (!child_result) {
+    if (!child_result.has_value()) {
         return;
     }
 
@@ -209,7 +209,7 @@ void test_stderr_capture() {
         .output();
 
     expect(result.has_value(), "stderr capture: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -229,7 +229,7 @@ void test_large_output() {
         .output();
 
     expect(result.has_value(), "large output: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -247,7 +247,7 @@ void test_python_basic() {
         .output();
 
     expect(result.has_value(), "python basic: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -268,7 +268,7 @@ void test_python_args() {
         .output();
 
     expect(result.has_value(), "python args: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -293,7 +293,7 @@ void test_python_stderr() {
         .output();
 
     expect(result.has_value(), "python stderr: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -313,7 +313,7 @@ void test_python_exit_code() {
         .status();
 
     expect(result.has_value(), "python exit code: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 
@@ -331,7 +331,7 @@ void test_python_env() {
         .output();
 
     expect(result.has_value(), "python env: spawned successfully");
-    if (!result) {
+    if (!result.has_value()) {
         return;
     }
 

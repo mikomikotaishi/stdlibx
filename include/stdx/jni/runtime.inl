@@ -244,7 +244,7 @@ namespace stdx::jni::details {
         }
 
         consteval void append(StringView text) noexcept {
-            for (char c: text) {
+            for (char c : text) {
                 data[length++] = c;
             }
         }
@@ -350,7 +350,7 @@ export namespace stdx::jni {
      * translated separately, into the generated java::lang::Throwable tree.
      * @extends Exception
      */
-    class JniException: public Exception {
+    class JniException : public Exception {
     public:
         using Exception::Exception;
     };
@@ -366,7 +366,7 @@ export namespace stdx::jni {
      * reference whose lifetime outlives the frame that raised it, and the
      * common case only ever reads the text.
      */
-    class JavaException: public JniException {
+    class JavaException : public JniException {
     public:
         using JniException::JniException;
     };
@@ -829,13 +829,13 @@ export namespace stdx::jni {
 
         Vector<String> owned;
         owned.reserve(options.size());
-        for (StringView option: options) {
+        for (StringView option : options) {
             owned.emplace_back(option);
         }
 
         Vector<::JavaVMOption> raw;
         raw.reserve(owned.size());
-        for (String& option: owned) {
+        for (String& option : owned) {
             raw.push_back(::JavaVMOption{ option.data(), nullptr });
         }
 

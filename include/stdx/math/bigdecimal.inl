@@ -11,7 +11,7 @@ export namespace stdx::math {
      * @enum RoundingMode
      * @brief Rounding behavior for operations capable of discarding precision.
      */
-    enum class RoundingMode: u8 {
+    enum class RoundingMode : u8 {
         UP, ///< Round away from zero.
         DOWN, ///< Round towards zero.
         CEILING, ///< Round towards positive infinity.
@@ -1297,10 +1297,10 @@ namespace stdx {
 }
 
 template <>
-struct stdx::core::hash<BigDecimal>: public Hash<BigDecimal> {};
+struct stdx::core::hash<BigDecimal> : public Hash<BigDecimal> {};
 
 template <>
-struct stdx::fmt::formatter<BigDecimal>: public Formatter<BigDecimal> {};
+struct stdx::fmt::formatter<BigDecimal> : public Formatter<BigDecimal> {};
 
 export namespace stdx::literals::inline math_literals {
     [[nodiscard]]

@@ -16,7 +16,7 @@ export namespace stdx::audio::midi {
      * encode frame rate + ticks-per-frame (per the Standard MIDI File
      * specification).
      */
-    enum class TimingType: u8 {
+    enum class TimingType : u8 {
         PPQ, ///< Pulses per quarter note (positive division value)
         SMPTE, ///< SMPTE frames per second + ticks per frame
     };
@@ -193,7 +193,7 @@ export namespace stdx::audio::midi {
         [[nodiscard]]
         i64 last_tick() const noexcept {
             i64 last = 0;
-            for (const UniquePointer<Track>& t: _tracks) {
+            for (const UniquePointer<Track>& t : _tracks) {
                 last = Math::max(last, t->last_tick());
             }
             return last;

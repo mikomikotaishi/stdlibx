@@ -1,10 +1,10 @@
 #pragma once
 
 /**
- * @namespace stdx::sys
- * @brief Standard library system operations.
+ * @namespace stdx::process
+ * @brief Standard library process managing operations.
  */
-export namespace stdx::sys {
+export namespace stdx::process {
     using std::signal;
     using std::raise;
 

@@ -13,7 +13,7 @@ export namespace stdx::fmt {
     using FormatException = std::format_error;
 
     template <typename T, typename Char = char>
-    struct Formatter: std::formatter<T, Char> {};
+    struct Formatter : std::formatter<T, Char> {};
 
     template <typename T, typename Char = char>
     using RangeFormatter = std::range_formatter<T, Char>;

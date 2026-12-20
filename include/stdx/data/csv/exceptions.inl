@@ -14,7 +14,7 @@ export namespace stdx::data::csv {
      * fit no more specific subclass; most failures raise a @ref CsvParseException
      * or @ref CsvTypeException instead, both catchable as a CsvException.
      */
-    class CsvException: public Exception {
+    class CsvException : public Exception {
     private:
         String _msg; ///< The human-readable description of the error.
     public:
@@ -37,7 +37,7 @@ export namespace stdx::data::csv {
      * a caller can point at the offending character. @ref what already embeds
      * the position; @ref line and @ref column expose it numerically.
      */
-    class CsvParseException: public CsvException {
+    class CsvParseException : public CsvException {
     private:
         usize _line; ///< The 1-based line of the failure.
         usize _column; ///< The 1-based column of the failure.
@@ -75,7 +75,7 @@ export namespace stdx::data::csv {
      * type. The non-throwing counterparts report those conditions through their
      * return type instead.
      */
-    class CsvTypeException: public CsvException {
+    class CsvTypeException : public CsvException {
     public:
         using CsvException::CsvException;
     };

@@ -6,7 +6,6 @@ import stdx;
 using stdx::collections::EnumSet;
 using stdx::collections::HashMap;
 using stdx::collections::Vector;
-using stdx::linq::Query;
 using stdx::meta::reflect::AccessContext;
 using stdx::meta::reflect::AccessFlag;
 using stdx::meta::reflect::Base;
@@ -21,6 +20,7 @@ using stdx::meta::reflect::Method;
 using stdx::meta::reflect::ReflectableAsClass;
 using stdx::meta::reflect::ReflectionOf;
 using stdx::meta::reflect::Type;
+using stdx::ranges::Query;
 using stdx::util::ArgumentParser;
 using stdx::util::CommandLineParserException;
 using stdx::util::Description;
@@ -189,13 +189,13 @@ int main(int argc, char* argv[]) {
     static constexpr Info MATH_CLASS = Ops::info<Math>();
     static constexpr Info SYSTEM_CLASS = Ops::info<System>();
     static constexpr Span<const Info> MATH_CONSTANTS = Query(Ops::static_array(reflect::members_of(MATH_CLASS, ctx)))
-        .where([](Info m) -> bool { return reflect::is_public(m); })
-        .where([](Info m) -> bool { return reflect::is_variable(m); })
-        .where([](Info m) -> bool { return reflect::is_const(m); })
-        .where([](Info m) -> bool { return reflect::has_static_storage_duration(m); })
+        .filter([](Info m) -> bool { return reflect::is_public(m); })
+        .filter([](Info m) -> bool { return reflect::is_variable(m); })
+        .filter([](Info m) -> bool { return reflect::is_const(m); })
+        .filter([](Info m) -> bool { return reflect::has_static_storage_duration(m); })
         .to_array();
     static constexpr Span<const Info> SYSTEM_MEMBERS = Query(Ops::static_array(reflect::members_of(SYSTEM_CLASS, ctx)))
-        .where([](Info m) -> bool { return reflect::has_identifier(m); })
+        .filter([](Info m) -> bool { return reflect::has_identifier(m); })
         .to_array();
 
     static constinit Array<Pair<StringView, f64>, MATH_CONSTANTS.size()> mathConstants;
@@ -233,7 +233,7 @@ int main(int argc, char* argv[]) {
     }
 
     static constexpr Span<const Method> VEC2_METHODS = Query(Ops::static_array(VEC2_CLASS.methods(ctx)))
-        .where([](Method m) -> bool { return m.name().has_value(); })
+        .filter([](Method m) -> bool { return m.name().has_value(); })
         .to_array();
     System::out.println("Methods:");
     template for (constexpr Method m: VEC2_METHODS) {

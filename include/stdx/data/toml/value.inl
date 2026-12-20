@@ -1,5 +1,6 @@
 #pragma once
 
+using stdx::io::Scanner;
 using stdx::time::Minutes;
 using stdx::time::Nanoseconds;
 using stdx::time::TimeOfDay;
@@ -11,6 +12,65 @@ using stdx::time::YearMonthDay;
  */
 export namespace stdx::data::toml {
     class Toml;
+
+    /**
+     * @class TomlView
+     * @brief A read-only reference to a TOML node that may be absent.
+     *
+     * The stdx counterpart of tomlplusplus's node view. A lookup through a
+     * const table or value always returns a TomlView, even when the key is
+     * missing, so `table["display"]["frameRate"].value<i64>()` reads without
+     * inserting anything and yields an empty Optional on a miss.
+     */
+    class TomlView {
+    private:
+        const Toml* _node; ///< The referenced node, or nullptr if the lookup missed.
+    public:
+        explicit TomlView(const Toml* node): _node{node} {}
+
+        /**
+         * @brief The referenced node.
+         * @return The node, or nullptr if the lookup missed.
+         */
+        [[nodiscard]]
+        const Toml* node() const {
+            return _node;
+        }
+
+        /**
+         * @brief Whether the lookup found a node.
+         */
+        [[nodiscard]]
+        explicit operator bool() const {
+            return _node != nullptr;
+        }
+
+        /**
+         * @brief Looks up a table member. Yields an absent view on a miss.
+         */
+        [[nodiscard]]
+        TomlView operator[](StringView key) const;
+
+        /**
+         * @brief Looks up an array element. Yields an absent view on a miss.
+         */
+        [[nodiscard]]
+        TomlView operator[](usize index) const;
+
+        /**
+         * @brief The node as T, or an empty Optional if absent or of another type.
+         */
+        template <typename T>
+        [[nodiscard]]
+        Optional<T> value() const;
+
+        /**
+         * @brief The node as T, or @p fallback if absent or of another type.
+         */
+        template <typename T>
+        [[nodiscard]]
+        T value_or(T fallback) const;
+    };
 
     /**
      * @typedef TomlLocalDate
@@ -153,6 +213,12 @@ export namespace stdx::data::toml {
         Toml& operator[](StringView key);
 
         /**
+         * @brief Looks up a member without inserting it. Yields an absent view on a miss.
+         */
+        [[nodiscard]]
+        TomlView operator[](StringView key) const;
+
+        /**
          * @brief Removes the member with the given key, if present.
          * @param key The key to remove.
          * @return true if a member was removed, false otherwise.
@@ -187,7 +253,7 @@ export namespace stdx::data::toml {
          * @enum Type
          * @brief The kind of value a @ref Toml currently holds.
          */
-        enum class Type: u8 {
+        enum class Type : u8 {
             BOOLEAN, ///< true or false.
             INTEGER, ///< A 64-bit signed integer.
             FLOAT, ///< An IEEE-754 double.
@@ -302,17 +368,28 @@ export namespace stdx::data::toml {
         [[nodiscard]]
         Type type() const noexcept {
             switch (_value.index()) {
-                case 0: return Type::BOOLEAN;
-                case 1: return Type::INTEGER;
-                case 2: return Type::FLOAT;
-                case 3: return Type::STRING;
-                case 4: return Type::LOCAL_DATE;
-                case 5: return Type::LOCAL_TIME;
-                case 6: return Type::LOCAL_DATE_TIME;
-                case 7: return Type::OFFSET_DATE_TIME;
-                case 8: return Type::ARRAY;
-                default: return Type::TABLE;
+                case 0:
+                    return Type::BOOLEAN;
+                case 1:
+                    return Type::INTEGER;
+                case 2:
+                    return Type::FLOAT;
+                case 3:
+                    return Type::STRING;
+                case 4:
+                    return Type::LOCAL_DATE;
+                case 5:
+                    return Type::LOCAL_TIME;
+                case 6:
+                    return Type::LOCAL_DATE_TIME;
+                case 7:
+                    return Type::OFFSET_DATE_TIME;
+                case 8:
+                    return Type::ARRAY;
+                case 9:
+                    return Type::TABLE;
             }
+            System::unreachable();
         }
 
         [[nodiscard]]
@@ -442,6 +519,7 @@ export namespace stdx::data::toml {
             return as<T>().value_or(Ops::move(fallback));
         }
 
+
         /**
          * @brief The value as T, or a thrown exception on a type mismatch.
          * @throws TomlTypeException if this does not hold a compatible kind.
@@ -519,10 +597,30 @@ export namespace stdx::data::toml {
             return Ops::get<Table>(_value)[key];
         }
 
+        /**
+         * @brief Looks up a table member without inserting it.
+         * @return A view of the member, or an absent view if this is not a
+         * table or has no such key.
+         */
         [[nodiscard]]
-        THROWS(TomlTypeException)
-        Toml& operator[](const char* key) {
-            return (*this)[StringView(key)];
+        TomlView operator[](StringView key) const;
+
+        /**
+         * @brief The value as T, or an empty Optional. tomlplusplus `value<T>()`.
+         */
+        template <typename T>
+        [[nodiscard]]
+        Optional<T> value() const {
+            return as<T>();
+        }
+
+        /**
+         * @brief The value as T, or @p fallback. tomlplusplus `value_or()`.
+         */
+        template <typename T>
+        [[nodiscard]]
+        T value_or(T fallback) const {
+            return as_or<T>(Ops::move(fallback));
         }
 
         /**
@@ -634,17 +732,28 @@ export namespace stdx::data::toml {
         [[nodiscard]]
         StringView type_name() const noexcept {
             switch (type()) {
-                case Type::BOOLEAN: return "boolean";
-                case Type::INTEGER: return "integer";
-                case Type::FLOAT: return "float";
-                case Type::STRING: return "string";
-                case Type::LOCAL_DATE: return "local-date";
-                case Type::LOCAL_TIME: return "local-time";
-                case Type::LOCAL_DATE_TIME: return "local-date-time";
-                case Type::OFFSET_DATE_TIME: return "offset-date-time";
-                case Type::ARRAY: return "array";
-                default: return "table";
+                case Type::BOOLEAN:
+                    return "boolean";
+                case Type::INTEGER:
+                    return "integer";
+                case Type::FLOAT:
+                    return "float";
+                case Type::STRING:
+                    return "string";
+                case Type::LOCAL_DATE:
+                    return "local-date";
+                case Type::LOCAL_TIME:
+                    return "local-time";
+                case Type::LOCAL_DATE_TIME:
+                    return "local-date-time";
+                case Type::OFFSET_DATE_TIME:
+                    return "offset-date-time";
+                case Type::ARRAY:
+                    return "array";
+                case Type::TABLE:
+                    return "table";
             }
+            System::unreachable();
         }
 
         /**
@@ -656,10 +765,70 @@ export namespace stdx::data::toml {
         static Toml parse(StringView text);
 
         /**
+         * @brief Reads and parses a TOML file.
+         * @param path The file to read.
+         * @return The parsed table.
+         * @throws IOException if the file cannot be read.
+         * @throws TomlParseException if its contents are not well-formed TOML.
+         *
+         * A missing or unreadable file is an {@link IOException}; malformed
+         * contents a {@link TomlParseException}.
+         *
+         * Named rather than a {@code parse(const Path&)} overload because a
+         * string literal converts equally to {@link StringView} and {@link Path}.
+         */
+        [[nodiscard]]
+        THROWS(IOException, TomlParseException)
+        static Toml parse_file(const Path& path);
+
+        /**
+         * @brief Writes this value to a file as TOML, replacing any existing file.
+         * @param path The file to write.
+         * @throws IOException if the file cannot be written.
+         *
+         * The write is atomic: a failure partway through leaves the previous
+         * file intact. Pairs with @ref parse_file.
+         */
+        THROWS(IOException)
+        void write_file(const Path& path) const;
+
+        /**
+         * @brief Drains a {@link Scanner} and parses its content as TOML.
+         * @param scanner The scanner to consume to exhaustion.
+         * @return The parsed table.
+         * @throws IOException if the scanner's source fails mid-read.
+         * @throws TomlParseException if the drained content is not well-formed TOML.
+         *
+         * An overload (not a distinct name) since a {@code Scanner&} converts to
+         * neither {@link StringView} nor {@link Path}. The scanner is read by
+         * line and rejoined with '\n'; TOML is whitespace-insensitive, so this
+         * matches parsing the same document from a file.
+         */
+        [[nodiscard]]
+        THROWS(IOException, TomlParseException)
+        static Toml parse(Scanner& scanner);
+
+        /**
          * @brief Parses TOML text, reporting failure as an empty Optional.
          */
         [[nodiscard]]
         static Optional<Toml> try_parse(StringView text) noexcept;
+
+        /**
+         * @brief Reads and parses a TOML file, reporting any failure as an empty Optional.
+         * @param path The file to read.
+         * @return The parsed table, or an empty Optional if the file cannot be read or is malformed.
+         */
+        [[nodiscard]]
+        static Optional<Toml> try_parse_file(const Path& path) noexcept;
+
+        /**
+         * @brief Drains a {@link Scanner} and parses it, reporting any failure as an empty Optional.
+         * @param scanner The scanner to consume.
+         * @return The parsed table, or an empty Optional if the source fails or the content is malformed.
+         */
+        [[nodiscard]]
+        static Optional<Toml> try_parse(Scanner& scanner) noexcept;
 
         /**
          * @brief Serializes to TOML text.
@@ -752,6 +921,42 @@ export namespace stdx::data::toml {
     };
 
     using TomlType = Toml::Type;
+
+    inline TomlView TomlTable::operator[](StringView key) const {
+        return TomlView(find(key));
+    }
+
+    inline TomlView Toml::operator[](StringView key) const {
+        if (!is_table()) {
+            return TomlView(nullptr);
+        }
+        return TomlView(as_table().find(key));
+    }
+
+    inline TomlView TomlView::operator[](StringView key) const {
+        if (_node == nullptr || !_node->is_table()) {
+            return TomlView(nullptr);
+        }
+        return TomlView(_node->as_table().find(key));
+    }
+
+    inline TomlView TomlView::operator[](usize index) const {
+        if (_node == nullptr || !_node->is_array()) {
+            return TomlView(nullptr);
+        }
+        const Toml::Array& arr = _node->as_array();
+        return TomlView(index < arr.size() ? &arr[index] : nullptr);
+    }
+
+    template <typename T>
+    Optional<T> TomlView::value() const {
+        return _node != nullptr ? _node->as<T>() : nullopt;
+    }
+
+    template <typename T>
+    T TomlView::value_or(T fallback) const {
+        return _node != nullptr ? _node->as_or<T>(Ops::move(fallback)) : Ops::move(fallback);
+    }
 
     inline void TomlTable::clear() noexcept {
         _keys.clear();

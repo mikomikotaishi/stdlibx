@@ -41,7 +41,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             ninja-build wget gnupg lsb-release ca-certificates \
-            unixodbc unixodbc-dev libgmp-dev libsodium-dev zlib1g-dev
+            unixodbc unixodbc-dev libgmp-dev libssl-dev zlib1g-dev
           wget -q "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
           tar -xzf "cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
           mv "cmake-${CMAKE_VERSION}-linux-x86_64" /opt/cmake
@@ -94,7 +94,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build wget software-properties-common \
-            unixodbc unixodbc-dev libgmp-dev libsodium-dev zlib1g-dev
+            unixodbc unixodbc-dev libgmp-dev libssl-dev zlib1g-dev
           wget -q "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
           tar -xzf "cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
           sudo mv "cmake-${CMAKE_VERSION}-linux-x86_64" /opt/cmake
@@ -147,7 +147,7 @@ jobs:
       - name: Install toolchain and dependencies
         run: |
           brew update
-          brew install llvm@22 ninja cmake libsodium gmp lua unixodbc
+          brew install llvm@22 ninja cmake openssl@3 gmp lua unixodbc
 
       - name: Build and test
         run: |

@@ -8,7 +8,7 @@ namespace stdx::time::chrono {
      * @enum GregorianMonth
      * @brief Named months for the Gregorian-shaped chronologies.
      */
-    enum class GregorianMonth: u8 {
+    enum class GregorianMonth : u8 {
         JANUARY = 1, ///< January, the first month of the year
         FEBRUARY = 2, ///< February, the second month of the year
         MARCH = 3, ///< March, the third month of the year
@@ -49,7 +49,7 @@ export namespace stdx::time::chrono {
      *
      * Stand-alone variants are not currently distinguished.
      */
-    enum class DateTextLength: u8 {
+    enum class DateTextLength : u8 {
         FULL, ///< "January", "Reiwa",  "Monday"
         SHORT, ///< "Jan", "R", "Mon"
         NARROW, ///< "J", "令和", "M"
@@ -223,7 +223,7 @@ export namespace stdx::time::chrono {
          * @param epoch_day The number of days since 1970-01-01 (Gregorian).
          * @return The constructed date.
          */
-        static constexpr ChronoLocalDate of_epoch_day(i64 epoch_day) {
+        static constexpr ChronoLocalDate from_epoch_day(i64 epoch_day) {
             auto [y, m, d] = Chrono::from_epoch_day(epoch_day);
             ChronoLocalDate result{y, m, d};
             result.epoch_day = epoch_day;
@@ -236,7 +236,7 @@ export namespace stdx::time::chrono {
          */
         static ChronoLocalDate now() {
             SystemDays tp = floor<Days>(SystemClock::now());
-            return of_epoch_day(tp.time_since_epoch().count());
+            return from_epoch_day(tp.time_since_epoch().count());
         }
 
         /**
@@ -289,7 +289,7 @@ export namespace stdx::time::chrono {
          * @return The length of the month in days.
          */
         [[nodiscard]]
-        constexpr i32 length_of_month() const {
+        constexpr i32 days_in_month() const {
             return static_cast<i32>(Chrono::days_in_month(proleptic_year, mth));
         }
 
@@ -298,7 +298,7 @@ export namespace stdx::time::chrono {
          * @return The length of the year in days.
          */
         [[nodiscard]]
-        constexpr i32 length_of_year() const {
+        constexpr i32 days_in_year() const {
             return Chrono::days_in_year(proleptic_year);
         }
 
@@ -358,7 +358,7 @@ export namespace stdx::time::chrono {
          */
         [[nodiscard]]
         static constexpr ChronoLocalDate from_sys_days(SystemDays sd) {
-            return of_epoch_day(sd.time_since_epoch().count());
+            return from_epoch_day(sd.time_since_epoch().count());
         }
 
         /**
@@ -376,7 +376,7 @@ export namespace stdx::time::chrono {
         template <ChronologyLike Other>
         [[nodiscard]]
         constexpr ChronoLocalDate<Other> to() const {
-            return ChronoLocalDate<Other>::of_epoch_day(epoch_day);
+            return ChronoLocalDate<Other>::from_epoch_day(epoch_day);
         }
 
         /**
@@ -385,8 +385,8 @@ export namespace stdx::time::chrono {
          * @return A new date offset by n days.
          */
         [[nodiscard]]
-        constexpr ChronoLocalDate plus_days(i64 n) const {
-            return of_epoch_day(epoch_day + n);
+        constexpr ChronoLocalDate add_days(i64 n) const {
+            return from_epoch_day(epoch_day + n);
         }
 
         /**
@@ -395,8 +395,8 @@ export namespace stdx::time::chrono {
          * @return A new date offset by the given duration.
          */
         [[nodiscard]]
-        constexpr ChronoLocalDate plus_days(Days days) const {
-            return of_epoch_day(epoch_day + days.count());
+        constexpr ChronoLocalDate add_days(Days days) const {
+            return from_epoch_day(epoch_day + days.count());
         }
 
         /**
@@ -409,7 +409,7 @@ export namespace stdx::time::chrono {
          * Negative values move backwards.
          */
         [[nodiscard]]
-        constexpr ChronoLocalDate plus_months(Months months) const {
+        constexpr ChronoLocalDate add_months(Months months) const {
             i64 n = months.count();
             i32 y = proleptic_year;
             i64 mo = static_cast<i64>(mth);
@@ -451,7 +451,7 @@ export namespace stdx::time::chrono {
          * valid day of that month.
          */
         [[nodiscard]]
-        constexpr ChronoLocalDate plus_years(Years years) const {
+        constexpr ChronoLocalDate add_years(Years years) const {
             i32 new_y = proleptic_year + static_cast<i32>(years.count());
             u32 new_dm = Chrono::days_in_month(new_y, mth);
             u32 new_d = dy > new_dm ? new_dm : dy;
@@ -464,8 +464,8 @@ export namespace stdx::time::chrono {
          * @return A new date offset by -n days.
          */
         [[nodiscard]]
-        constexpr ChronoLocalDate minus_days(i64 n) const {
-            return of_epoch_day(epoch_day - n);
+        constexpr ChronoLocalDate subtract_days(i64 n) const {
+            return from_epoch_day(epoch_day - n);
         }
 
         /**
@@ -474,8 +474,8 @@ export namespace stdx::time::chrono {
          * @return A new date offset by -@p days.
          */
         [[nodiscard]]
-        constexpr ChronoLocalDate minus_days(Days days) const {
-            return of_epoch_day(epoch_day - days.count());
+        constexpr ChronoLocalDate subtract_days(Days days) const {
+            return from_epoch_day(epoch_day - days.count());
         }
 
         /**
@@ -484,8 +484,8 @@ export namespace stdx::time::chrono {
          * @return A new date with the month moved back by @p months.
          */
         [[nodiscard]]
-        constexpr ChronoLocalDate minus_months(Months months) const {
-            return plus_months(-months);
+        constexpr ChronoLocalDate subtract_months(Months months) const {
+            return add_months(-months);
         }
 
         /**
@@ -494,42 +494,42 @@ export namespace stdx::time::chrono {
          * @return A new date with the year moved back by @p years.
          */
         [[nodiscard]]
-        constexpr ChronoLocalDate minus_years(Years years) const {
-            return plus_years(-years);
+        constexpr ChronoLocalDate subtract_years(Years years) const {
+            return add_years(-years);
         }
 
         constexpr ChronoLocalDate& operator+=(Days days) {
-            *this = plus_days(days);
+            *this = add_days(days);
             return *this;
         }
 
         constexpr ChronoLocalDate& operator+=(Months months) {
-            *this = plus_months(months);
+            *this = add_months(months);
             return *this;
         }
 
         constexpr ChronoLocalDate& operator+=(Years years) {
-            *this = plus_years(years);
+            *this = add_years(years);
             return *this;
         }
 
         constexpr ChronoLocalDate& operator-=(Days days) {
-            *this = minus_days(days);
+            *this = subtract_days(days);
             return *this;
         }
 
         constexpr ChronoLocalDate& operator-=(Months months) {
-            *this = minus_months(months);
+            *this = subtract_months(months);
             return *this;
         }
 
         constexpr ChronoLocalDate& operator-=(Years years) {
-            *this = minus_years(years);
+            *this = subtract_years(years);
             return *this;
         }
 
         constexpr ChronoLocalDate& operator++() {
-            *this = of_epoch_day(epoch_day + 1);
+            *this = from_epoch_day(epoch_day + 1);
             return *this;
         }
 
@@ -540,7 +540,7 @@ export namespace stdx::time::chrono {
         }
 
         constexpr ChronoLocalDate& operator--() {
-            *this = of_epoch_day(epoch_day - 1);
+            *this = from_epoch_day(epoch_day - 1);
             return *this;
         }
 
@@ -597,55 +597,55 @@ export namespace stdx::time::chrono {
     template <ChronologyLike Chrono>
     [[nodiscard]]
     constexpr ChronoLocalDate<Chrono> operator+(const ChronoLocalDate<Chrono>& d, Days days) {
-        return d.plus_days(days);
+        return d.add_days(days);
     }
 
     template <ChronologyLike Chrono>
     [[nodiscard]]
     constexpr ChronoLocalDate<Chrono> operator+(Days days, const ChronoLocalDate<Chrono>& d) {
-        return d.plus_days(days);
+        return d.add_days(days);
     }
 
     template <ChronologyLike Chrono>
     [[nodiscard]]
     constexpr ChronoLocalDate<Chrono> operator+(const ChronoLocalDate<Chrono>& d, Months months) {
-        return d.plus_months(months);
+        return d.add_months(months);
     }
 
     template <ChronologyLike Chrono>
     [[nodiscard]]
     constexpr ChronoLocalDate<Chrono> operator+(Months months, const ChronoLocalDate<Chrono>& d) {
-        return d.plus_months(months);
+        return d.add_months(months);
     }
 
     template <ChronologyLike Chrono>
     [[nodiscard]]
     constexpr ChronoLocalDate<Chrono> operator+(const ChronoLocalDate<Chrono>& d, Years years) {
-        return d.plus_years(years);
+        return d.add_years(years);
     }
 
     template <ChronologyLike Chrono>
     [[nodiscard]]
     constexpr ChronoLocalDate<Chrono> operator+(Years years, const ChronoLocalDate<Chrono>& d) {
-        return d.plus_years(years);
+        return d.add_years(years);
     }
 
     template <ChronologyLike Chrono>
     [[nodiscard]]
     constexpr ChronoLocalDate<Chrono> operator-(const ChronoLocalDate<Chrono>& d, Days days) {
-        return d.minus_days(days);
+        return d.subtract_days(days);
     }
 
     template <ChronologyLike Chrono>
     [[nodiscard]]
     constexpr ChronoLocalDate<Chrono> operator-(const ChronoLocalDate<Chrono>& d, Months months) {
-        return d.minus_months(months);
+        return d.subtract_months(months);
     }
 
     template <ChronologyLike Chrono>
     [[nodiscard]]
     constexpr ChronoLocalDate<Chrono> operator-(const ChronoLocalDate<Chrono>& d, Years years) {
-        return d.minus_years(years);
+        return d.subtract_years(years);
     }
 
     /**
@@ -673,7 +673,7 @@ export namespace stdx::time::chrono {
 namespace stdx::time::chrono {
     template <ChronologyLike Chrono>
     constexpr auto ChronoLocalDate<Chrono>::to_iso() const noexcept {
-        return ChronoLocalDate<IsoChronology>::of_epoch_day(epoch_day);
+        return ChronoLocalDate<IsoChronology>::from_epoch_day(epoch_day);
     }
 }
 
@@ -694,4 +694,4 @@ namespace stdx::fmt {
 }
 
 template <ChronologyLike Chrono, typename Char>
-struct stdx::fmt::formatter<ChronoLocalDate<Chrono>, Char>: public Formatter<ChronoLocalDate<Chrono>, Char> {};
+struct stdx::fmt::formatter<ChronoLocalDate<Chrono>, Char> : public Formatter<ChronoLocalDate<Chrono>, Char> {};

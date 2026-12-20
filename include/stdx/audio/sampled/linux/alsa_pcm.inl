@@ -22,7 +22,7 @@ namespace stdx::audio::sampled {
             case SampleFormat::INT:
                 return linux::alsa::SoundPcmFormat::S32_LE;
         }
-        Ops::unreachable();
+        System::unreachable();
     }
 
     [[nodiscard]]
@@ -137,7 +137,7 @@ namespace stdx::audio::sampled {
      * an open snd_pcm_t playback handle.
      * @extends OutputLine
      */
-    class AlsaOutputLine final: public OutputLine {
+    class AlsaOutputLine final : public OutputLine {
     private:
         linux::alsa::SoundPcm* _pcm;
         AudioFormat _fmt;
@@ -247,7 +247,7 @@ namespace stdx::audio::sampled {
      * @brief Mirror of AlsaOutputLine for capture devices.
      * @extends InputLine
      */
-    class AlsaInputLine final: public InputLine {
+    class AlsaInputLine final : public InputLine {
     private:
         linux::alsa::SoundPcm* _pcm;
         AudioFormat _fmt;

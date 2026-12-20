@@ -16,7 +16,7 @@ export namespace stdx::net {
      *
      * The UriSyntaxException class is used to represent an exception that occurs when a URI has invalid syntax.
      */
-    class UriSyntaxException: public Exception {
+    class UriSyntaxException : public Exception {
     private:
         String msg; ///< The human-readable description of the syntax error.
     public:
@@ -93,7 +93,7 @@ export namespace stdx::net {
             if (!((first >= 'a' && first <= 'z') || (first >= 'A' && first <= 'Z'))) {
                 return false;
             }
-            for (const char c: s) {
+            for (const char c : s) {
                 const bool ok = (c >= 'a' && c <= 'z')
                     || (c >= 'A' && c <= 'Z')
                     || (c >= '0' && c <= '9')
@@ -236,7 +236,7 @@ export namespace stdx::net {
                 // An empty port ("host:") is permitted and means "no explicit port".
                 if (has_port && !port_text.empty()) {
                     u32 value = 0;
-                    for (const char c: port_text) {
+                    for (const char c : port_text) {
                         if (c < '0' || c > '9') {
                             throw UriSyntaxException("port number contains non-digit");
                         }
@@ -533,4 +533,4 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<Uri>: public Formatter<Uri> {};
+struct stdx::fmt::formatter<Uri> : public Formatter<Uri> {};

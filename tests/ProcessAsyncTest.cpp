@@ -6,9 +6,9 @@ import stdx;
 
 #if defined(__linux__) && defined(STDLIBX_EXECUTION_AVAILABLE) && defined(STDLIBX_NET_ASYNC_TASKS)
 using stdx::net::Reactor;
-using stdx::sys::ExitStatus;
-using stdx::sys::Process;
-using stdx::sys::Stdio;
+using stdx::process::ExitStatus;
+using stdx::process::Process;
+using stdx::process::Stdio;
 
 using namespace stdx::test;
 

@@ -317,7 +317,7 @@ export namespace stdx::io {
          */
         [[nodiscard]]
         Optional<u64> size() const noexcept {
-            if (!handle) {
+            if (handle == nullptr) {
                 return nullopt;
             }
             i64 current_pos = cstdio::ftell(handle.get());
@@ -343,7 +343,7 @@ export namespace stdx::io {
          */
         [[nodiscard]]
         Optional<u64> position() const noexcept {
-            if (!handle) {
+            if (handle == nullptr) {
                 return nullopt;
             }
             i64 pos = cstdio::ftell(handle.get());
@@ -361,7 +361,7 @@ export namespace stdx::io {
          */
         THROWS(IOException)
         void seek(i64 offset, i32 whence = SEEK_SET) {
-            if (!handle || cstdio::fseek(handle.get(), offset, whence) != 0) {
+            if (handle == nullptr || cstdio::fseek(handle.get(), offset, whence) != 0) {
                 throw IOException("Failed to seek in file.");
             }
         }
@@ -431,7 +431,7 @@ export namespace stdx::io {
          */
         THROWS(IOException)
         void flush() {
-            if (!handle || cstdio::fflush(handle.get()) != 0) {
+            if (handle == nullptr || cstdio::fflush(handle.get()) != 0) {
                 throw IOException("Failed to flush file.");
             }
         }
@@ -517,7 +517,7 @@ export namespace stdx::io {
         THROWS(IOException)
         static File open(const Path& path, StringView mode) {
             File file(path, mode);
-            if (!file) {
+            if (!file.is_open()) {
                 throw IOException(Ops::fmt("Failed to open file: {}", path));
             }
             return file;
@@ -532,7 +532,7 @@ export namespace stdx::io {
         [[nodiscard]]
         static Optional<File> try_open(const Path& path, StringView mode) noexcept {
             File file(path, mode);
-            if (!file) {
+            if (!file.is_open()) {
                 return nullopt;
             }
             return file;
@@ -618,6 +618,6 @@ namespace stdx::fmt {
 }
 
 template <>
-struct stdx::fmt::formatter<File>: public Formatter<File> {};
+struct stdx::fmt::formatter<File> : public Formatter<File> {};
 #endif
 

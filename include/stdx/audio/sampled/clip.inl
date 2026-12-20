@@ -55,7 +55,7 @@ export namespace stdx::audio::sampled {
             // and the OutputLine destructor joins its worker.
             RenderCallback cb = [this](Span<f32> out, AudioTime) -> void {
                 if (_finished.load()) {
-                    for (f32& s: out) {
+                    for (f32& s : out) {
                         s = 0.0f;
                     }
                     return;

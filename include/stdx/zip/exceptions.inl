@@ -12,7 +12,7 @@ export namespace stdx::zip {
      * @brief Base exception for ZIP and compression errors.
      * @extends IOException
      */
-    class ZipException: public IOException {
+    class ZipException : public IOException {
     public:
         using IOException::IOException;
     };
@@ -22,7 +22,7 @@ export namespace stdx::zip {
      * @brief Thrown when compressed data is corrupt or in an unrecognized format.
      * @extends ZipException
      */
-    class DataFormatException: public ZipException {
+    class DataFormatException : public ZipException {
     public:
         using ZipException::ZipException;
     };

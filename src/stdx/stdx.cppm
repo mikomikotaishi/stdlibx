@@ -14,6 +14,7 @@ export import :foundation;
 export import :main;
 export import :arch;
 export import :crypto;
+export import :net.tls;
 export import :exec;
 export import :ffi;
 export import :gsl;

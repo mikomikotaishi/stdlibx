@@ -81,7 +81,7 @@ namespace stdx::data::csv {
         } else {
             static_assert(IsEnumValue<T>, "a CSV field must be a scalar or enum");
             String out;
-            template for (constexpr Enumerator e: Ops::static_array(Enum<T>().enumerators())) {
+            template for (constexpr Enumerator e : Ops::static_array(Enum<T>().enumerators())) {
                 constexpr StringView name = e.name().value();
                 if (value == [:e.value():]) {
                     out = String(name);
@@ -122,7 +122,7 @@ namespace stdx::data::csv {
             return value;
         } else {
             static_assert(IsEnumValue<T>, "a CSV field must be a scalar or enum");
-            template for (constexpr Enumerator e: Ops::static_array(Enum<T>().enumerators())) {
+            template for (constexpr Enumerator e : Ops::static_array(Enum<T>().enumerators())) {
                 constexpr StringView name = e.name().value();
                 if (text == name) {
                     return [:e.value():];
@@ -141,7 +141,7 @@ namespace stdx::data::csv {
     template <bool Forced, typename T>
     void append_columns(Vector<String>& header) {
         constexpr AccessContext ctx = fields_access<T, Forced>();
-        template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+        template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
             if constexpr (!is_excluded<DataFormat::CSV, field>()) {
                 if constexpr (is_flattened<DataFormat::CSV, field>()) {
                     append_columns<Forced, RemoveConstVolatileReferenceType<typename [:field.type().value():]>>(header);
@@ -160,7 +160,7 @@ namespace stdx::data::csv {
     template <bool Forced, typename T>
     void append_cells(const T& value, Vector<String>& cells) {
         constexpr AccessContext ctx = fields_access<T, Forced>();
-        template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+        template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
             if constexpr (!is_excluded<DataFormat::CSV, field>()) {
                 if constexpr (is_flattened<DataFormat::CSV, field>()) {
                     append_cells<Forced>(value.[:field.value():], cells);
@@ -181,7 +181,7 @@ namespace stdx::data::csv {
     [[=Throws<CsvTypeException>]]
     void fill_from_row(const CsvRow& row, T& value) {
         constexpr AccessContext ctx = fields_access<T, Forced>();
-        template for (constexpr Field field: Ops::static_array(Class<T>().fields(ctx))) {
+        template for (constexpr Field field : Ops::static_array(Class<T>().fields(ctx))) {
             if constexpr (!is_excluded<DataFormat::CSV, field>()) {
                 if constexpr (is_flattened<DataFormat::CSV, field>()) {
                     fill_from_row<Forced>(row, value.[:field.value():]);
@@ -211,7 +211,7 @@ namespace stdx::data::csv {
 
         Vector<CsvRow> out_rows;
         out_rows.reserve(rows.size());
-        for (const T& row: rows) {
+        for (const T& row : rows) {
             Vector<String> fields;
             fields.reserve(header.size());
             append_cells<Forced>(row, fields);
@@ -241,7 +241,7 @@ namespace stdx::data::csv {
 
         Vector<T> result;
         result.reserve(document.rows().size());
-        for (const CsvRow& row: document.rows()) {
+        for (const CsvRow& row : document.rows()) {
             T value;
             fill_from_row<Forced>(row, value);
             result.push_back(Ops::move(value));

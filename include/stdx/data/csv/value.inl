@@ -1,5 +1,9 @@
 #pragma once
 
+using stdx::collections::Vector;
+using stdx::fs::Path;
+using stdx::io::Scanner;
+
 /**
  * @namespace stdx::data::csv
  * @brief CSV parsing, construction, and serialization (RFC 4180).
@@ -26,8 +30,8 @@ export namespace stdx::data::csv {
          * @return The default dialect.
          */
         [[nodiscard]]
-        static constexpr CsvDialect standard() noexcept {
-            return CsvDialect{};
+        static constexpr CsvDialect of_standard() noexcept {
+            return CsvDialect {};
         }
 
         /**
@@ -35,8 +39,12 @@ export namespace stdx::data::csv {
          * @return A TSV dialect.
          */
         [[nodiscard]]
-        static constexpr CsvDialect tsv() noexcept {
-            return CsvDialect{.delimiter = '\t', .quote = '"', .has_header = true};
+        static constexpr CsvDialect of_tsv() noexcept {
+            return CsvDialect {
+                .delimiter = '\t',
+                .quote = '"',
+                .has_header = true
+            };
         }
     };
 
@@ -105,6 +113,23 @@ export namespace stdx::data::csv {
         [[nodiscard]]
         const String& operator[](usize index) const noexcept {
             return _fields[index];
+        }
+
+        /**
+         * @brief Accesses a field by column name.
+         * @param name The column name.
+         * @return A reference to the field.
+         * @throws CsvTypeException if the row has no header, or no such column.
+         *
+         * Unlike the index subscript, which is unchecked, the name subscript is
+         * checked: a missing column has no field to bind a reference to, so
+         * there is nothing an unchecked form could return. It is the subscript
+         * spelling of @ref at(StringView); use @ref find for a non-throwing probe.
+         */
+        [[nodiscard]]
+        THROWS(CsvTypeException)
+        const String& operator[](StringView name) const {
+            return at(name);
         }
 
         /**
@@ -215,7 +240,7 @@ export namespace stdx::data::csv {
          */
         void rebind() noexcept {
             const Vector<String>* header = _has_header ? &_header : nullptr;
-            for (CsvRow& row: _rows) {
+            for (CsvRow& row : _rows) {
                 row._header = header;
             }
         }
@@ -320,6 +345,21 @@ export namespace stdx::data::csv {
         }
 
         /**
+         * @brief Accesses a data row by index, without bounds checking.
+         * @param index The 0-based row index.
+         * @return A reference to the row.
+         *
+         * The subscript spelling of row access, parallel to @ref CsvRow's
+         * unchecked index subscript: indexing a document for a row and a row for
+         * a field read the same way (`doc[r][c]`). Unchecked for the same reason
+         * @ref CsvRow::operator[](usize) is; use @ref row for a checked lookup.
+         */
+        [[nodiscard]]
+        const CsvRow& operator[](usize index) const noexcept {
+            return _rows[index];
+        }
+
+        /**
          * @brief Appends a data row, binding it to this document's header.
          * @param r The row to append.
          */
@@ -337,7 +377,55 @@ export namespace stdx::data::csv {
          */
         [[nodiscard]]
         THROWS(CsvParseException)
-        static CsvDocument parse(StringView text, const CsvDialect& dialect = CsvDialect::standard());
+        static CsvDocument parse(StringView text, const CsvDialect& dialect = CsvDialect::of_standard());
+
+        /**
+         * @brief Reads and parses a CSV file.
+         * @param path The file to read.
+         * @param dialect The lexical conventions to parse under.
+         * @return The parsed document.
+         * @throws IOException if the file cannot be read.
+         * @throws CsvParseException if its contents are not well-formed CSV.
+         *
+         * A missing or unreadable file is an {@link IOException}; malformed
+         * contents a {@link CsvParseException}.
+         *
+         * Named rather than a {@code parse(const Path&, ...)} overload because a
+         * string literal converts equally to {@link StringView} and {@link Path}.
+         */
+        [[nodiscard]]
+        THROWS(IOException, CsvParseException)
+        static CsvDocument parse_file(const Path& path, const CsvDialect& dialect = CsvDialect::of_standard());
+
+        /**
+         * @brief Writes this document to a file as CSV, replacing any existing file.
+         * @param path The file to write.
+         * @param dialect The lexical conventions to write under.
+         * @throws IOException if the file cannot be written.
+         *
+         * The write is atomic. Pairs with @ref parse_file.
+         */
+        THROWS(IOException)
+        void write_file(const Path& path, const CsvDialect& dialect = CsvDialect::of_standard()) const;
+
+        /**
+         * @brief Drains a {@link Scanner} and parses its content as CSV.
+         * @param scanner The scanner to consume to exhaustion.
+         * @param dialect The lexical conventions to parse under.
+         * @return The parsed document.
+         * @throws IOException if the scanner's source fails mid-read.
+         * @throws CsvParseException if the drained content is not well-formed CSV.
+         *
+         * An overload (not a distinct name) since a {@code Scanner&} converts to
+         * neither {@link StringView} nor {@link Path}. Note the scanner is read
+         * by line and rejoined with '\n', normalizing line terminators: for CSV
+         * that carries an embedded carriage return inside a quoted field, read
+         * the source yourself and use {@code parse(StringView)} to keep the bytes
+         * exact.
+         */
+        [[nodiscard]]
+        THROWS(IOException, CsvParseException)
+        static CsvDocument parse(Scanner& scanner, const CsvDialect& dialect = CsvDialect::of_standard());
 
         /**
          * @brief Parses CSV text, reporting failure as an empty Optional.
@@ -346,7 +434,25 @@ export namespace stdx::data::csv {
          * @return The parsed document, or an empty Optional on malformed input.
          */
         [[nodiscard]]
-        static Optional<CsvDocument> try_parse(StringView text, const CsvDialect& dialect = CsvDialect::standard()) noexcept;
+        static Optional<CsvDocument> try_parse(StringView text, const CsvDialect& dialect = CsvDialect::of_standard()) noexcept;
+
+        /**
+         * @brief Reads and parses a CSV file, reporting any failure as an empty Optional.
+         * @param path The file to read.
+         * @param dialect The lexical conventions to parse under.
+         * @return The parsed document, or an empty Optional if the file cannot be read or is malformed.
+         */
+        [[nodiscard]]
+        static Optional<CsvDocument> try_parse_file(const Path& path, const CsvDialect& dialect = CsvDialect::of_standard()) noexcept;
+
+        /**
+         * @brief Drains a {@link Scanner} and parses it, reporting any failure as an empty Optional.
+         * @param scanner The scanner to consume.
+         * @param dialect The lexical conventions to parse under.
+         * @return The parsed document, or an empty Optional if the source fails or the content is malformed.
+         */
+        [[nodiscard]]
+        static Optional<CsvDocument> try_parse(stdx::io::Scanner& scanner, const CsvDialect& dialect = CsvDialect::of_standard()) noexcept;
 
         /**
          * @brief Serializes the document back to CSV text.
@@ -354,7 +460,7 @@ export namespace stdx::data::csv {
          * @return The serialized document, header first if present.
          */
         [[nodiscard]]
-        String to_string(const CsvDialect& dialect = CsvDialect::standard()) const;
+        String to_string(const CsvDialect& dialect = CsvDialect::of_standard()) const;
 
         #ifdef __cpp_lib_reflection
         /**

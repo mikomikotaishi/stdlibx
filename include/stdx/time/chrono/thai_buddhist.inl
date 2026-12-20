@@ -21,7 +21,7 @@ export namespace stdx::time::chrono {
          * @enum Era
          * @brief Thai Buddhist calendar era.
          */
-        enum class Era: i32 {
+        enum class Era : i32 {
             BEFORE_BE = 0, ///< Before Buddhist Era (proleptic years <= 0)
             BE = 1, ///< Buddhist Era (proleptic years >= 1)
         };
@@ -226,7 +226,7 @@ export namespace stdx::time::chrono {
          * @return Today's date in this chronology.
          */
         [[nodiscard]]
-        static ChronoLocalDate<ThaiBuddhistChronology> date_now() noexcept;
+        static ChronoLocalDate<ThaiBuddhistChronology> today() noexcept;
     };
 
     using ThaiBuddhistDate = ChronoLocalDate<ThaiBuddhistChronology>;
@@ -249,10 +249,10 @@ export namespace stdx::time::chrono {
     }
 
     constexpr ThaiBuddhistDate ThaiBuddhistChronology::date_epoch_day(i64 e) noexcept {
-        return ThaiBuddhistDate::of_epoch_day(e);
+        return ThaiBuddhistDate::from_epoch_day(e);
     }
 
-    inline ThaiBuddhistDate ThaiBuddhistChronology::date_now() noexcept {
+    inline ThaiBuddhistDate ThaiBuddhistChronology::today() noexcept {
         return ThaiBuddhistDate::now();
     }
 }

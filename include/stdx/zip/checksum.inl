@@ -40,7 +40,7 @@ export namespace stdx::zip {
      * @brief CRC-32 checksum, as defined in ISO 3309.
      * @implements Checksum
      */
-    class CRC32: public Checksum {
+    class CRC32 : public Checksum {
     private:
         u64 _crc_value; ///< Running CRC-32 state.
     public:
@@ -69,7 +69,7 @@ export namespace stdx::zip {
      * @brief Adler-32 checksum, as defined in RFC 1950.
      * @implements Checksum
      */
-    class Adler32: public Checksum {
+    class Adler32 : public Checksum {
     private:
         u64 _adler_value; ///< Running Adler-32 state.
     public:
